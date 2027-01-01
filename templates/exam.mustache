@@ -99,6 +99,12 @@
     {{#current}}
     <div class="examreview-two">
         <div class="examreview-main">
+            {{#correction}}
+            <div class="alert alert-info">
+                <strong>{{#str}}corrected_note, local_examreview{{/str}}</strong> ({{time}})
+                <div>{{{reason}}}</div>
+            </div>
+            {{/correction}}
             <div class="examreview-question">
                 {{{html}}}
                 <div class="examreview-watermark" style="background-image: url('{{watermark}}')" aria-hidden="true"></div>

@@ -94,6 +94,7 @@
     </div>
     <div class="examreview-actions">
         <a class="btn btn-sm btn-outline-secondary" href="{{url}}">{{#str}}desk_list, local_examreview{{/str}}<span class="visually-hidden"> {{title}}</span></a>
+        {{#correcturl}}<a class="btn btn-sm btn-outline-secondary" href="{{correcturl}}">{{#str}}correct, local_examreview{{/str}}<span class="visually-hidden"> {{title}}</span></a>{{/correcturl}}
         {{#firsturl}}<a class="btn btn-sm btn-primary" href="{{firsturl}}">{{#str}}desk_work, local_examreview{{/str}}<span class="visually-hidden"> {{title}}</span></a>{{/firsturl}}
     </div>
 </section>

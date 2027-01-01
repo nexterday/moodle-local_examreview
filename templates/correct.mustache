@@ -1,0 +1,162 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_examreview/correct
+
+    Corrects one question for everybody.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "cmid": 1,
+        "sesskey": "abc",
+        "error": "",
+        "isfinal": false,
+        "form": null,
+        "corrections": [
+            {
+                "id": 3,
+                "title": "Falling stone",
+                "kind": "Full marks for everybody",
+                "points": "",
+                "reason": "The air was not mentioned.",
+                "state": "Running",
+                "running": true,
+                "progress": "50 of 500",
+                "percent": 10,
+                "info": "Alex, Friday",
+                "canundo": false,
+                "refused": [
+                    {
+                        "name": "Mia Keller",
+                        "why": "The mark was changed by hand."
+                    }
+                ]
+            }
+        ],
+        "list": {
+            "questions": [
+                {
+                    "title": "Question 4: Falling stone",
+                    "average": 31,
+                    "answers": 500,
+                    "objections": 11,
+                    "url": "#"
+                }
+            ]
+        }
+    }
+}}
+{{#error}}<div class="alert alert-danger" role="alert">{{error}}</div>{{/error}}
+{{#corrections}}
+<section class="examreview-card">
+    <div class="examreview-row">
+        <div class="examreview-grow">
+            <h3 class="examreview-subtitle">{{title}} <span class="examreview-badge">{{state}}</span></h3>
+            <div>{{kind}}{{#points}} (+{{points}}){{/points}}. {{progress}}</div>
+            <div class="examreview-muted">{{info}}</div>
+        </div>
+        {{#canundo}}
+        <form method="post" action="correct.php">
+            <input type="hidden" name="id" value="{{cmid}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="action" value="undo"><input type="hidden" name="correction" value="{{id}}">
+            <button type="submit" class="btn btn-outline-secondary" data-modal="confirmation" data-modal-title-str='["undo", "local_examreview"]' data-modal-content-str='["undo_ask", "local_examreview"]' data-modal-yes-button-str='["undo", "local_examreview"]'>{{#str}}undo, local_examreview{{/str}}<span class="visually-hidden"> {{title}}</span></button>
+        </form>
+        {{/canundo}}
+    </div>
+    {{#running}}<div class="progress examreview-progress" role="progressbar" aria-label="{{title}}" aria-valuenow="{{percent}}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: {{percent}}%"></div></div>{{/running}}
+    <blockquote class="examreview-quote">{{{reason}}}</blockquote>
+    {{#refused}}<div class="examreview-muted">{{name}}: {{why}}</div>{{/refused}}
+</section>
+{{/corrections}}
+{{#list}}
+<h3 class="examreview-subtitle">{{#str}}correct_choose, local_examreview{{/str}}</h3>
+<p class="examreview-muted">{{#str}}correct_desc, local_examreview{{/str}}</p>
+{{#questions}}
+<div class="examreview-card examreview-row">
+    <div class="examreview-grow">
+        <strong>{{title}}</strong>
+        <div class="examreview-muted">{{#str}}correct_facts, local_examreview, { "average": {{average}}, "answers": {{answers}}, "objections": {{objections}} }{{/str}}</div>
+    </div>
+    {{^isfinal}}<a class="btn btn-sm btn-outline-secondary" href="{{url}}">{{#str}}correct, local_examreview{{/str}}<span class="visually-hidden"> {{title}}</span></a>{{/isfinal}}
+</div>
+{{/questions}}
+{{^questions}}<div class="examreview-empty"><p>{{#str}}correct_none, local_examreview{{/str}}</p></div>{{/questions}}
+{{/list}}
+{{#form}}
+<p><a href="{{backurl}}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{#str}}correct_back, local_examreview{{/str}}</a></p>
+<form method="post" action="correct.php" class="examreview-two">
+    <input type="hidden" name="id" value="{{cmid}}"><input type="hidden" name="q" value="{{entryid}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
+    <div class="examreview-main">
+        <h3 class="examreview-title">{{title}}</h3>
+        <fieldset class="examreview-outcomes">
+            <legend>{{#str}}correct_kind, local_examreview{{/str}}</legend>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="kind" value="full" id="examreview-kind-full"{{#isfull}} checked{{/isfull}}>
+                <label class="form-check-label" for="examreview-kind-full">{{#str}}correct_full, local_examreview{{/str}}</label>
+                <div class="examreview-muted">{{#str}}correct_full_desc, local_examreview{{/str}}</div>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="kind" value="answers" id="examreview-kind-answers"{{#isanswers}} checked{{/isanswers}}>
+                <label class="form-check-label" for="examreview-kind-answers">{{#str}}correct_answers, local_examreview{{/str}}</label>
+                <div class="examreview-sub examreview-answers">
+                    {{#answers}}
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="answers[]" value="{{value}}" id="examreview-answer-{{value}}"{{#checked}} checked{{/checked}}>
+                        <label class="form-check-label" for="examreview-answer-{{value}}">{{answer}} <span class="examreview-muted">({{count}}{{#full}}, {{#str}}correct_right, local_examreview{{/str}}{{/full}})</span></label>
+                    </div>
+                    {{/answers}}
+                </div>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="kind" value="points" id="examreview-kind-points"{{#ispoints}} checked{{/ispoints}}>
+                <label class="form-check-label" for="examreview-kind-points">{{#str}}correct_points, local_examreview{{/str}}</label>
+                <div class="examreview-sub">
+                    <label for="examreview-points">{{#str}}correct_pointsfield, local_examreview{{/str}}</label>
+                    <input type="text" inputmode="decimal" class="form-control examreview-markfield" name="points" id="examreview-points" value="{{points}}" autocomplete="off">
+                    <div class="examreview-muted">{{max}}</div>
+                </div>
+            </div>
+        </fieldset>
+        <label for="examreview-reasonfield">{{#str}}decision_reason, local_examreview{{/str}}</label>
+        <textarea class="form-control" id="examreview-reasonfield" name="reason" rows="3" maxlength="{{maxlength}}" required>{{reason}}</textarea>
+        <div class="examreview-actions examreview-keep">
+            <button type="submit" name="action" value="preview" class="btn {{#plan}}btn-outline-secondary{{/plan}}{{^plan}}btn-primary{{/plan}}">{{#str}}correct_preview, local_examreview{{/str}}</button>
+        </div>
+    </div>
+    <div class="examreview-side">
+        <section class="examreview-card" aria-live="polite">
+            <h3 class="examreview-subtitle">{{#str}}plan, local_examreview{{/str}}</h3>
+            {{^plan}}<p class="examreview-muted">{{#str}}plan_empty, local_examreview{{/str}}</p>{{/plan}}
+            {{#plan}}
+            <input type="hidden" name="key" value="{{key}}">
+            <dl class="examreview-facts">
+                <dt>{{#str}}plan_marks, local_examreview{{/str}}</dt><dd>{{changes}}</dd>
+                <dt>{{#str}}plan_grades, local_examreview{{/str}}</dt><dd>{{grades}}</dd>
+                {{#haspass}}<dt>{{#str}}plan_pass, local_examreview{{/str}}</dt><dd>{{pass}}</dd>{{/haspass}}
+            </dl>
+            {{#possible}}
+            <p>{{#str}}plan_desc, local_examreview{{/str}}</p>
+            <button type="submit" name="action" value="start" class="btn btn-primary">{{#str}}correct_start, local_examreview{{/str}}</button>
+            {{/possible}}
+            {{^possible}}<p>{{#str}}error_correctnothing, local_examreview{{/str}}</p>{{/possible}}
+            {{/plan}}
+        </section>
+    </div>
+</form>
+{{/form}}

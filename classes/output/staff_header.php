@@ -28,6 +28,7 @@ namespace local_examreview\output;
 use local_examreview\local\access;
 use local_examreview\local\case_list;
 use local_examreview\local\case_service;
+use local_examreview\local\correction_service;
 use local_examreview\local\desk_service;
 use local_examreview\local\check;
 use local_examreview\local\page;
@@ -95,6 +96,9 @@ final class staff_header implements \core\output\renderable, \core\output\templa
         }
         if ($review && $review->is_formal() && $review->is_published()) {
             $pages['desk'] = ['viewcases'];
+            if (correction_service::can($this->access)) {
+                $pages['correct'] = ['correctall'];
+            }
         }
         $tabs = [];
         foreach ($pages as $script => $rights) {

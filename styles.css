@@ -474,6 +474,19 @@
     margin: 0.5rem 0;
 }
 
+.examreview-sub {
+    margin: 0.25rem 0 0.75rem;
+}
+
+.examreview-answers {
+    max-height: 18rem;
+    overflow-y: auto;
+}
+
+.examreview-progress {
+    margin: 0.75rem 0;
+}
+
 .examreview-markfield {
     max-width: 7rem;
 }

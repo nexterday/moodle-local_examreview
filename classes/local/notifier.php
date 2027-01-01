@@ -36,7 +36,7 @@ final class notifier {
     private const PORTION = 200;
 
     /** @var string[] Messages that go to everybody who has written the exam. */
-    private const TO_ALL = ['published', 'changed', 'withdrawn'];
+    private const TO_ALL = ['published', 'changed', 'withdrawn', 'corrected', 'uncorrected'];
 
     /** @var string[] Messages to staff, with the right the reader needs when they are sent. */
     private const TO_STAFF = ['door' => 'manage', 'newcases' => 'viewcases', 'overdue' => 'viewcases'];
@@ -80,7 +80,7 @@ final class notifier {
             self::send($access, (int) $job->data->userid, $job->kind, $job->data);
             return;
         }
-        $people = self::get_people($access, (int) $job->after);
+        $people = self::get_people($access, (int) $job->after, (int) ($job->data->correctionid ?? 0));
         foreach ($people as $userid) {
             self::send($access, $userid, $job->kind, $job->data);
         }
@@ -96,10 +96,22 @@ final class notifier {
      *
      * @param access $access the quiz
      * @param int $after last person of the portion before
+     * @param int $correctionid only those whose mark this correction has changed
      * @return int[]
      */
-    private static function get_people(access $access, int $after): array {
+    private static function get_people(access $access, int $after, int $correctionid = 0): array {
         global $DB;
+        if ($correctionid) {
+            return array_map('intval', array_keys($DB->get_records_sql(
+                "SELECT DISTINCT userid
+                   FROM {local_examreview_correctionitem}
+                  WHERE correctionid = ? AND state IN ('applied', 'undone') AND userid > ?
+               ORDER BY userid",
+                [$correctionid, $after],
+                0,
+                self::PORTION
+            )));
+        }
         return array_map('intval', array_keys($DB->get_records_sql(
             'SELECT DISTINCT userid
                FROM {quiz_attempts}
@@ -243,7 +255,7 @@ final class notifier {
      * @return string[] plain text
      */
     private static function get_lines(access $access, int $userid, string $kind, ?\stdClass $data): array {
-        if ($kind === 'withdrawn') {
+        if (in_array($kind, ['withdrawn', 'corrected', 'uncorrected'])) {
             return [];
         }
         $review = $access->get_review();

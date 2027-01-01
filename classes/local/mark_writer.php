@@ -37,6 +37,9 @@ final class mark_writer {
     /** @var float Marks closer than this are the same. */
     public const TINY = 0.000005;
 
+    /** @var string[] Errors that say something about one mark. Any other error is a fault of the server. */
+    public const REFUSALS = ['error_markchanged', 'error_markrange', 'error_gradelocked', 'error_noattempt'];
+
     /**
      * Lowest and highest mark of a question.
      *
@@ -70,16 +73,16 @@ final class mark_writer {
      * Stops when the gradebook would not take a new grade.
      *
      * @param access $access the quiz
-     * @param int $userid the student
+     * @param int $userid the student, 0 to check only the whole quiz
      */
-    private static function require_unlocked(access $access, int $userid): void {
+    public static function require_unlocked(access $access, int $userid): void {
         global $CFG;
         require_once($CFG->libdir . '/gradelib.php');
         $item = \grade_item::fetch([
             'itemtype' => 'mod', 'itemmodule' => 'quiz', 'iteminstance' => $access->quiz->id, 'itemnumber' => 0,
             'courseid' => $access->course->id,
         ]);
-        $grade = $item ? \grade_grade::fetch(['itemid' => $item->id, 'userid' => $userid]) : false;
+        $grade = $item && $userid ? \grade_grade::fetch(['itemid' => $item->id, 'userid' => $userid]) : false;
         if ($item && ($item->is_locked() || ($grade && $grade->is_locked()))) {
             throw new \moodle_exception('error_gradelocked', 'local_examreview');
         }

@@ -377,6 +377,9 @@ final class desk_service {
             try {
                 return [$case, util::transaction(fn() => self::apply($access, $case)), ''];
             } catch (\moodle_exception $e) {
+                if (!in_array($e->errorcode, mark_writer::REFUSALS)) {
+                    throw $e;
+                }
                 $case = case_list::get_one($access, $caseid);
                 util::transaction(function () use ($DB, $case) {
                     $DB->set_field('local_examreview_decision', 'timedecided', 0, ['id' => self::get_last($case)->id]);
@@ -424,6 +427,62 @@ final class desk_service {
     }
 
     /**
+     * Answers the open objection to a mark that was raised for everybody. Runs under the lock of the attempt.
+     *
+     * @param access $access the quiz and its review
+     * @param \stdClass $correction row of local_examreview_correction
+     * @param \stdClass $item row of local_examreview_correctionitem
+     */
+    public static function settle(access $access, \stdClass $correction, \stdClass $item): void {
+        global $DB, $USER;
+        $case = $DB->get_record('local_examreview_case', ['attemptid' => $item->attemptid, 'slot' => $item->slot]);
+        if (!$case || !in_array($case->state, [...case_list::OPEN, case_service::DECIDED])) {
+            return;
+        }
+        $attempt = $access->get_attempt((int) $item->attemptid);
+        $full = $item->markafter >= $attempt->get_question_attempt((int) $item->slot)->get_max_mark() - mark_writer::TINY;
+        $now = util::now();
+        $last = self::get_last($case);
+        util::transaction(function () use ($DB, $USER, $correction, $item, $case, $full, $now, $last) {
+            $DB->delete_records('local_examreview_decision', ['caseid' => $case->id, 'timedecided' => 0]);
+            $DB->insert_record('local_examreview_decision', (object) [
+                'caseid' => $case->id, 'outcome' => $full ? 'uphold' : 'part', 'markbefore' => $item->markbefore,
+                'markafter' => $item->markafter, 'reason' => $correction->reason, 'decidedby' => (int) $USER->id,
+                'timedecided' => $now, 'released' => 1, 'correctionid' => $correction->id, 'replacesid' => $last->id ?? null,
+            ]);
+            $DB->update_record('local_examreview_case', (object) [
+                'id' => $case->id, 'state' => case_service::RELEASED, 'revision' => $case->revision + 1, 'lockuntil' => 0,
+                'timedecided' => $now, 'timereleased' => $now, 'timemodified' => $now,
+            ]);
+        });
+        self::note($access, $case, 'decided', $full ? 'uphold' : 'part');
+        self::note($access, $case, 'released');
+        self::trigger($access, $case, \local_examreview\event\decision_released::class);
+    }
+
+    /**
+     * Opens an objection again whose answer was a correction that is taken back.
+     *
+     * @param access $access the quiz and its review
+     * @param \stdClass $correction row of local_examreview_correction
+     * @param \stdClass $item row of local_examreview_correctionitem
+     */
+    public static function unsettle(access $access, \stdClass $correction, \stdClass $item): void {
+        global $DB;
+        $find = ['attemptid' => $item->attemptid, 'slot' => $item->slot, 'state' => case_service::RELEASED];
+        $case = $DB->get_record('local_examreview_case', $find);
+        $last = $case ? self::get_last($case) : null;
+        if (!$last || (int) $last->correctionid !== (int) $correction->id) {
+            return;
+        }
+        $DB->update_record('local_examreview_case', (object) [
+            'id' => $case->id, 'state' => case_service::INWORK, 'timedecided' => 0, 'timemodified' => util::now(),
+            'revision' => $case->revision + 1,
+        ]);
+        self::note($access, $case, 'reopened');
+    }
+
+    /**
      * Seals the review. From then on nothing of it can be changed.
      *
      * @param access $access the quiz and its review
@@ -433,12 +492,27 @@ final class desk_service {
         util::locked('quiz' . $access->quiz->id, function () use ($access) {
             global $USER;
             $review = review_repository::from_id($access->get_review()->get_id());
-            if ($review->get_state() !== review::DECIDING || self::count_unsettled($review)) {
+            if ($review->get_state() !== review::DECIDING || self::count_unsettled($review) || self::is_correcting($review)) {
                 throw new \moodle_exception('error_finish', 'local_examreview');
             }
             review_repository::set($review, ['state' => review::FINAL, 'timefinal' => util::now(), 'finalby' => (int) $USER->id]);
         });
         record::add($access->get_review(), 'sealed');
+    }
+
+    /**
+     * Whether a correction for everybody is at work.
+     *
+     * @param review $review the review
+     * @return bool
+     */
+    public static function is_correcting(review $review): bool {
+        global $DB;
+        return $DB->record_exists_select(
+            'local_examreview_correction',
+            "reviewid = ? AND state IN ('running', 'undoing')",
+            [$review->get_id()]
+        );
     }
 
     /**

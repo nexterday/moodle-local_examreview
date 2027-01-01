@@ -27,6 +27,7 @@ namespace local_examreview\output;
 
 use local_examreview\local\access;
 use local_examreview\local\case_service;
+use local_examreview\local\correction_service;
 use local_examreview\local\exam_view;
 use local_examreview\local\page;
 use local_examreview\local\util;
@@ -107,6 +108,7 @@ final class exam_page implements \core\output\renderable, \core\output\templatab
             $data['current'] = [
                 'html' => $this->view->render($this->slot),
                 'panel' => $this->get_panel($output),
+                'correction' => $this->get_correction(),
                 'position' => get_string('exam_position', 'local_examreview', (object) [
                     'number' => $position + 1, 'of' => count($slots),
                 ]),
@@ -140,6 +142,21 @@ final class exam_page implements \core\output\renderable, \core\output\templatab
         $row = $this->view->attempt->get_attempt();
         $case = $this->cases[$this->slot] ?? null;
         return (new case_panel($this->access, $row, $this->slot, (string) $question->number, $case))->export_for_template($output);
+    }
+
+    /**
+     * Why the mark of this question was changed for everybody, for students who can see their marks.
+     *
+     * @return array|null
+     */
+    private function get_correction(): ?array {
+        global $USER;
+        if (!$this->view->shows_marks() || $this->access->is_grade_hidden((int) $USER->id)) {
+            return null;
+        }
+        $attemptid = $this->view->attempt->get_attemptid();
+        $row = correction_service::get_for_answer($this->access->get_review(), $attemptid, $this->slot);
+        return $row ? ['reason' => util::text_html($row->reason), 'time' => util::date((int) $row->timecreated)] : null;
     }
 
     /**
