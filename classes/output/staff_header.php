@@ -26,6 +26,9 @@
 namespace local_examreview\output;
 
 use local_examreview\local\access;
+use local_examreview\local\case_list;
+use local_examreview\local\case_service;
+use local_examreview\local\desk_service;
 use local_examreview\local\check;
 use local_examreview\local\page;
 use local_examreview\local\readiness;
@@ -90,6 +93,9 @@ final class staff_header implements \core\output\renderable, \core\output\templa
         if ($review && ($review->is_on('usecode') || $review->is_on('usebooking') || $review->is_on('maxminutes'))) {
             $pages['room'] = ['manage', 'supervise'];
         }
+        if ($review && $review->is_formal() && $review->is_published()) {
+            $pages['desk'] = ['viewcases'];
+        }
         $tabs = [];
         foreach ($pages as $script => $rights) {
             $can = array_filter($rights, fn($right) => $this->access->can($right));
@@ -118,6 +124,30 @@ final class staff_header implements \core\output\renderable, \core\output\templa
     }
 
     /**
+     * What waits at the desk.
+     *
+     * @param review $review the review
+     * @param string $state its state
+     * @return array|null text, url
+     */
+    private function get_work(review $review, string $state): ?array {
+        if (!$this->access->can('viewcases') || in_array($state, [review::PUBLISHED, review::FINAL])) {
+            return null;
+        }
+        $desk = $this->active === 'desk' ? '' : page::url($this->access, 'desk')->out(false);
+        $open = case_list::count($this->access, case_list::OPEN);
+        if ($open) {
+            return ['text' => get_string('next_cases', 'local_examreview', $open), 'url' => $desk];
+        }
+        $held = case_list::count($this->access, [case_service::DECIDED]);
+        if ($held) {
+            return ['text' => get_string('next_release', 'local_examreview', $held), 'url' => $desk];
+        }
+        $finish = $state === review::DECIDING && $this->access->can('manage') && !desk_service::count_unsettled($review);
+        return $finish ? ['text' => get_string('next_finish', 'local_examreview'), 'url' => $desk] : null;
+    }
+
+    /**
      * The next step, as a sentence and, where there is something to do, a link.
      *
      * @param review|null $review the review
@@ -139,6 +169,10 @@ final class staff_header implements \core\output\renderable, \core\output\templa
             $blocks = readiness::count_blocks($checks);
             $name = $blocks ? 'next_fix' : 'next_publish';
             return ['text' => get_string($name, 'local_examreview', $blocks), 'url' => $check];
+        }
+        $work = $review->is_formal() ? $this->get_work($review, $state) : null;
+        if ($work) {
+            return $work;
         }
         $name = $review->is_formal() ? 'next_' . $state : 'next_learning';
         return ['text' => get_string($name, 'local_examreview', util::date($review->get_int('timeopen'))), 'url' => ''];

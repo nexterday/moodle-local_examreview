@@ -87,6 +87,18 @@
         <dt>{{#str}}object_reason, local_examreview{{/str}}</dt><dd>{{reason}}</dd>
     </dl>
     <blockquote class="examreview-quote">{{{text}}}</blockquote>
+    {{#decision}}
+    <div class="examreview-decision">
+        {{#hidden}}<p>{{#str}}decision_hidden, local_examreview{{/str}}</p>{{/hidden}}
+        {{^hidden}}
+        <h4 class="examreview-subtitle"><i class="fa {{#good}}fa-circle-check{{/good}}{{^good}}fa-circle-info{{/good}}" aria-hidden="true"></i> {{outcome}}</h4>
+        {{#marks}}<p><strong>{{marks}}</strong></p>{{/marks}}
+        <p>{{{reason}}}</p>
+        <div class="examreview-muted">{{time}}{{#name}}, {{name}}{{/name}}</div>
+        {{#again}}<p class="examreview-muted">{{#str}}decision_again, local_examreview{{/str}}</p>{{/again}}
+        {{/hidden}}
+    </div>
+    {{/decision}}
     {{#canwithdraw}}
     <form method="post" action="cases.php">
         <input type="hidden" name="id" value="{{cmid}}">

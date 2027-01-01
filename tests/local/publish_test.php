@@ -124,6 +124,8 @@ final class publish_test extends \advanced_testcase {
         $quiz = $DB->get_record('quiz', ['id' => $this->exam->quiz->id]);
         $this->assertSame([0x10000, 0], [(int) $quiz->reviewattempt, (int) $quiz->reviewrightanswer]);
 
+        $this->assertSame(['deciders'], $this->checks(check::WARN));
+        $this->getDataGenerator()->create_and_enrol($this->exam->course, 'editingteacher');
         $absent = $this->getDataGenerator()->create_and_enrol($this->exam->course);
         $this->assertSame(['absent'], $this->checks(check::WARN));
         $quizzes = $this->getDataGenerator()->get_plugin_generator('mod_quiz');

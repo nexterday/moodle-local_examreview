@@ -44,6 +44,7 @@ final class exam_view {
      * @param access $access rights and dates
      * @param quiz_attempt $attempt the attempt
      * @param bool $asstaff true for staff, who see everything; false for the student
+     * @param bool $blind whether staff must not see whose attempt it is
      */
     public function __construct(
         /** @var access rights and dates */
@@ -51,7 +52,9 @@ final class exam_view {
         /** @var quiz_attempt the attempt */
         public readonly quiz_attempt $attempt,
         /** @var bool whether staff look at it */
-        private readonly bool $asstaff = false
+        private readonly bool $asstaff = false,
+        /** @var bool whether staff must not see whose attempt it is */
+        private readonly bool $blind = false
     ) {
     }
 
@@ -65,6 +68,9 @@ final class exam_view {
             $quiz = $this->access->quiz;
             $options = $this->asstaff ? self::staff_options() : $this->student_options();
             $options->readonly = true;
+            if ($this->blind) {
+                $options->history = question_display_options::HIDDEN;
+            }
             $options->flags = question_display_options::HIDDEN;
             $options->context = $this->access->context();
             $options->markdp = (int) $quiz->questiondecimalpoints === -1

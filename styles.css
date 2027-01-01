@@ -431,6 +431,63 @@
     outline: 2px solid var(--bs-primary);
 }
 
+.examreview-grow {
+    flex: 1 1 18rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.examreview-badge-late {
+    background-color: var(--bs-danger-bg-subtle);
+    color: var(--bs-danger-text-emphasis);
+}
+
+.examreview-case-recommended,
+.examreview-case-decided {
+    background-color: var(--bs-warning-bg-subtle);
+    color: var(--bs-warning-text-emphasis);
+}
+
+.examreview-outcomes legend {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+.examreview-outcomes,
+.examreview-change,
+.examreview-replyselect,
+.examreview-note,
+.examreview-replies {
+    margin-bottom: 0.75rem;
+}
+
+.examreview-change {
+    margin-top: 0.75rem;
+}
+
+.examreview-casehead {
+    margin-bottom: 1rem;
+}
+
+.examreview-keep {
+    margin: 0.5rem 0;
+}
+
+.examreview-markfield {
+    max-width: 7rem;
+}
+
+.examreview-keys {
+    margin-top: 0.5rem;
+}
+
+.examreview-decision {
+    border-top: 1px solid var(--bs-border-color);
+    margin-top: 1rem;
+    padding-top: 1rem;
+}
+
 @media (min-width: 992px) {
     .examreview-two-wide,
     .examreview-two:has(.examreview-side) {

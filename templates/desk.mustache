@@ -1,0 +1,130 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_examreview/desk
+
+    All objections, grouped by question.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "cmid": 1,
+        "sesskey": "abc",
+        "filters": [
+            {
+                "name": "Open",
+                "count": 12,
+                "active": true,
+                "url": "#"
+            }
+        ],
+        "nextcase": "#",
+        "canrelease": false,
+        "canfinish": false,
+        "empty": "",
+        "isfinal": false,
+        "replies": {
+            "rows": [
+                {
+                    "reply": 1,
+                    "text": "The answer names the force in other words."
+                }
+            ]
+        },
+        "groups": [
+            {
+                "title": "Question 6: Satellite",
+                "count": "11 objections",
+                "facts": [
+                    "My answer was marked wrongly: 11"
+                ],
+                "url": "#",
+                "firsturl": "#"
+            }
+        ],
+        "list": null
+    }
+}}
+<div class="examreview-bar">
+    <nav class="examreview-actions" aria-label="{{#str}}filters, local_examreview{{/str}}">
+        {{#filters}}<a class="btn btn-sm {{#active}}btn-secondary{{/active}}{{^active}}btn-outline-secondary{{/active}}" href="{{url}}"{{#active}} aria-current="page"{{/active}}>{{name}} ({{count}})</a>{{/filters}}
+    </nav>
+    {{#nextcase}}<a class="btn btn-primary" href="{{nextcase}}">{{#str}}desk_start, local_examreview{{/str}} <i class="fa fa-arrow-right" aria-hidden="true"></i></a>{{/nextcase}}
+</div>
+{{#canrelease}}
+<div class="examreview-card examreview-row">
+    <div><strong>{{#str}}release_title, local_examreview, {{canrelease}}{{/str}}</strong><div class="examreview-muted">{{#str}}release_desc, local_examreview{{/str}}</div></div>
+    <form method="post" action="desk.php">
+        <input type="hidden" name="id" value="{{cmid}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="action" value="release">
+        <button type="submit" class="btn btn-primary" data-modal="confirmation" data-modal-title-str='["release", "local_examreview"]' data-modal-content-str='["release_ask", "local_examreview"]' data-modal-yes-button-str='["release", "local_examreview"]'>{{#str}}release, local_examreview{{/str}}</button>
+    </form>
+</div>
+{{/canrelease}}
+{{#canfinish}}
+<div class="examreview-card examreview-row">
+    <div><strong>{{#str}}finish_title, local_examreview{{/str}}</strong><div class="examreview-muted">{{#str}}finish_desc, local_examreview{{/str}}</div></div>
+    <form method="post" action="desk.php">
+        <input type="hidden" name="id" value="{{cmid}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="action" value="finish">
+        <button type="submit" class="btn btn-primary" data-modal="confirmation" data-modal-title-str='["finish", "local_examreview"]' data-modal-content-str='["finish_ask", "local_examreview"]' data-modal-yes-button-str='["finish", "local_examreview"]'>{{#str}}finish, local_examreview{{/str}}</button>
+    </form>
+</div>
+{{/canfinish}}
+{{#empty}}<div class="examreview-empty"><p>{{empty}}</p></div>{{/empty}}
+{{#groups}}
+<section class="examreview-card examreview-row">
+    <div class="examreview-grow">
+        <h3 class="examreview-subtitle">{{title}} <span class="examreview-badge">{{count}}</span></h3>
+        {{#facts}}<div class="examreview-muted">{{.}}</div>{{/facts}}
+    </div>
+    <div class="examreview-actions">
+        <a class="btn btn-sm btn-outline-secondary" href="{{url}}">{{#str}}desk_list, local_examreview{{/str}}<span class="visually-hidden"> {{title}}</span></a>
+        {{#firsturl}}<a class="btn btn-sm btn-primary" href="{{firsturl}}">{{#str}}desk_work, local_examreview{{/str}}<span class="visually-hidden"> {{title}}</span></a>{{/firsturl}}
+    </div>
+</section>
+{{/groups}}
+{{#list}}
+<p><a href="{{backurl}}">{{#str}}desk_back, local_examreview{{/str}}</a></p>
+<h3 class="examreview-subtitle">{{title}}</h3>
+{{#rows}}
+<div class="examreview-card examreview-row">
+    <div class="examreview-grow">
+        <strong>{{name}}</strong> <span class="examreview-badge examreview-case-{{stateclass}}">{{state}}</span>
+        {{#overdue}}<span class="examreview-badge examreview-badge-late">{{#str}}overdue, local_examreview{{/str}}</span>{{/overdue}}
+        {{#holder}}<span class="examreview-muted">{{#str}}heldby, local_examreview, {{holder}}{{/str}}</span>{{/holder}}
+        <div>{{reason}}: {{text}}</div>
+        <div class="examreview-muted">{{receipt}}, {{time}}</div>
+    </div>
+    <a class="btn btn-sm btn-outline-secondary" href="{{url}}">{{#str}}mycases_open, local_examreview{{/str}}<span class="visually-hidden"> {{receipt}}</span></a>
+</div>
+{{/rows}}
+{{/list}}
+{{#replies}}
+<details class="examreview-replies">
+    <summary>{{#str}}replies, local_examreview{{/str}}</summary>
+    {{#rows}}
+    <div class="examreview-row">
+        <div class="examreview-grow">{{text}}</div>
+        <form method="post" action="desk.php">
+            <input type="hidden" name="id" value="{{cmid}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="action" value="deletereply"><input type="hidden" name="reply" value="{{reply}}">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">{{#str}}delete, core{{/str}}<span class="visually-hidden"> {{text}}</span></button>
+        </form>
+    </div>
+    {{/rows}}
+</details>
+{{/replies}}

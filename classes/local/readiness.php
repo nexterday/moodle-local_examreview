@@ -57,7 +57,7 @@ final class readiness {
         if ($formal) {
             $checks = array_merge($checks, [
                 $this->check_door(), $this->check_finished(), $this->check_marked(), $this->check_versions(),
-                $this->check_absent(), $this->check_gradebook(), $this->check_slots(),
+                $this->check_absent(), $this->check_gradebook(), $this->check_slots(), $this->check_deciders(),
             ]);
         } else {
             $checks[] = $this->check_learning_options();
@@ -123,6 +123,34 @@ final class readiness {
      */
     private function quiz_settings(): \moodle_url {
         return new \moodle_url('/course/modedit.php', ['update' => $this->access->cm->id]);
+    }
+
+    /**
+     * Somebody has to be able to decide, and with two persons there have to be two.
+     *
+     * @return check|null
+     */
+    private function check_deciders(): ?check {
+        $review = $this->access->get_review();
+        if (!$review->is_on('allowobject')) {
+            return null;
+        }
+        $deciders = $this->count_people('decide');
+        $all = count($deciders + $this->count_people('answer'));
+        $needed = $review->get_int('twoperson') === desk_service::ONE ? 1 : 2;
+        $good = $deciders && $all >= $needed;
+        return $good ? null : new check(check::WARN, 'deciders', $needed);
+    }
+
+    /**
+     * Enrolled people who can decide or recommend. Managers of the site are not among them, so this can only warn.
+     *
+     * @param string $right decide or answer
+     * @return \stdClass[] by id
+     */
+    private function count_people(string $right): array {
+        $people = get_enrolled_users($this->access->context(), 'local/examreview:' . $right, 0, 'u.id', null, 0, 0, true);
+        return array_filter($people, fn($person) => $this->access->can($right, (int) $person->id));
     }
 
     /**

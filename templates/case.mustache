@@ -1,0 +1,189 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_examreview/case
+
+    One objection beside the answer and its mark.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "cmid": 1,
+        "case": 7,
+        "sesskey": "abc",
+        "title": "Question 6: Satellite",
+        "position": "3 of 11 open for this question",
+        "deskurl": "#",
+        "nexturl": "#",
+        "html": "<p>Question</p>",
+        "attempturl": "",
+        "name": "Mia Keller",
+        "state": "New",
+        "stateclass": "submitted",
+        "receipt": "1-7",
+        "time": "Friday, 10:12",
+        "reason": "My answer was marked wrongly",
+        "text": "It is the same force.",
+        "error": "",
+        "holder": "",
+        "history": [],
+        "canhold": true,
+        "canreopen": false,
+        "form": {
+            "step": "decide",
+            "button": "Decide",
+            "hint": "",
+            "held": false,
+            "outcomes": [
+                {
+                    "value": "uphold",
+                    "name": "Uphold",
+                    "checked": true
+                }
+            ],
+            "mark": {
+                "value": "4",
+                "before": "2",
+                "beforetext": "2",
+                "lowest": "2",
+                "highest": "4",
+                "range": "2 to 4",
+                "sum": "16",
+                "sumtext": "16",
+                "summax": "27",
+                "scale": 0.37,
+                "decimals": 2,
+                "gradetext": "5.93",
+                "grademax": "10",
+                "hasgrade": true
+            },
+            "reason": "",
+            "note": "",
+            "revision": 1,
+            "replies": null,
+            "max": 5000
+        }
+    }
+}}
+<div data-region="examreview-case" data-cmid="{{cmid}}" data-case="{{case}}"{{#canhold}} data-hold="1"{{/canhold}}>
+    <div class="examreview-headrow examreview-casehead">
+        <div>
+            <a href="{{deskurl}}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{#str}}desk_back, local_examreview{{/str}}</a>
+            <h2 class="examreview-title">{{title}}</h2>
+            {{#position}}<div class="examreview-muted">{{position}}</div>{{/position}}
+        </div>
+        {{#nexturl}}<a class="btn btn-outline-secondary" href="{{nexturl}}">{{#str}}case_skip, local_examreview{{/str}} <i class="fa fa-arrow-right" aria-hidden="true"></i></a>{{/nexturl}}
+    </div>
+    {{#error}}<div class="alert alert-danger" role="alert">{{error}}</div>{{/error}}
+    <div class="alert alert-warning" role="status" data-region="examreview-holder"{{^holder}} hidden{{/holder}}>
+        <span data-region="examreview-holdername">{{#holder}}{{#str}}heldby, local_examreview, {{holder}}{{/str}}{{/holder}}</span>
+        <a href="case.php?id={{cmid}}&amp;case={{case}}">{{#str}}case_again, local_examreview{{/str}}</a>
+    </div>
+    <div class="examreview-two">
+        <div class="examreview-main">
+            <div class="examreview-question">
+                {{{html}}}
+                {{^html}}<div class="examreview-empty"><p>{{#str}}case_whole, local_examreview{{/str}}</p>{{#attempturl}}<a href="{{attempturl}}">{{#str}}case_attempt, local_examreview{{/str}}</a>{{/attempturl}}</div>{{/html}}
+            </div>
+            {{#history}}
+            <section class="examreview-card">
+                <h3 class="examreview-subtitle">{{title}}</h3>
+                <p><strong>{{outcome}}</strong>{{#marks}}, {{marks}}{{/marks}}</p>
+                <blockquote class="examreview-quote">{{{reason}}}</blockquote>
+                {{#note}}<p class="examreview-muted">{{#str}}note, local_examreview{{/str}}: {{{note}}}</p>{{/note}}
+            </section>
+            {{/history}}
+        </div>
+        <div class="examreview-side">
+            <section class="examreview-card">
+                <h3 class="examreview-subtitle">{{name}} <span class="examreview-badge examreview-case-{{stateclass}}">{{state}}</span></h3>
+                <p><strong>{{reason}}</strong></p>
+                <blockquote class="examreview-quote">{{{text}}}</blockquote>
+                <div class="examreview-muted">{{#str}}receipt, local_examreview{{/str}} {{receipt}}, {{time}}</div>
+            </section>
+            {{#form}}
+            <form method="post" action="case.php" class="examreview-card" data-region="examreview-decide">
+                <input type="hidden" name="id" value="{{cmid}}">
+                <input type="hidden" name="case" value="{{case}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="action" value="save">
+                <input type="hidden" name="revision" value="{{revision}}">
+                {{#hint}}<p class="examreview-muted">{{hint}}</p>{{/hint}}
+                <fieldset class="examreview-outcomes">
+                    <legend>{{#str}}outcome, local_examreview{{/str}}</legend>
+                    {{#outcomes}}
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="outcome" id="examreview-outcome-{{value}}" value="{{value}}" required{{#checked}} checked{{/checked}}>
+                        <label class="form-check-label" for="examreview-outcome-{{value}}">{{name}}</label>
+                    </div>
+                    {{/outcomes}}
+                </fieldset>
+                {{#mark}}
+                <div data-region="examreview-mark" data-before="{{before}}" data-highest="{{highest}}" data-lowest="{{lowest}}" data-sum="{{sum}}" data-scale="{{scale}}" data-decimals="{{decimals}}">
+                    <input type="hidden" name="markbefore" value="{{before}}">
+                    <div data-region="examreview-newmark">
+                        <label for="examreview-markfield">{{#str}}newmark, local_examreview{{/str}}</label>
+                        <div class="examreview-actions">
+                            <input type="text" inputmode="decimal" class="form-control examreview-markfield" id="examreview-markfield" name="mark" value="{{value}}" autocomplete="off" aria-describedby="examreview-markrange">
+                            <button type="button" class="btn btn-outline-secondary" data-action="examreview-full">{{#str}}fullmark, local_examreview{{/str}}</button>
+                        </div>
+                        <div class="examreview-muted" id="examreview-markrange">{{range}}</div>
+                    </div>
+                    <dl class="examreview-facts examreview-change" aria-live="polite">
+                        <dt>{{#str}}mark, local_examreview{{/str}}</dt><dd>{{beforetext}}<span data-region="examreview-aftermark"></span></dd>
+                        <dt>{{#str}}total, local_examreview{{/str}}</dt><dd>{{sumtext}}<span data-region="examreview-aftersum"></span> / {{summax}}</dd>
+                        {{#hasgrade}}<dt>{{#str}}attemptgrade, local_examreview{{/str}}</dt><dd>{{gradetext}}<span data-region="examreview-aftergrade"></span> / {{grademax}}</dd>{{/hasgrade}}
+                    </dl>
+                </div>
+                {{/mark}}
+                <label for="examreview-reasonfield">{{#str}}decision_reason, local_examreview{{/str}}</label>
+                {{#replies}}
+                <label class="visually-hidden" for="examreview-replyfield">{{#str}}reply_insert, local_examreview{{/str}}</label>
+                <select class="form-select examreview-replyselect" id="examreview-replyfield" data-region="examreview-replies">
+                    <option value="">{{#str}}reply_insert, local_examreview{{/str}}</option>
+                    {{#rows}}<option value="{{text}}">{{name}}</option>{{/rows}}
+                </select>
+                {{/replies}}
+                <textarea class="form-control" id="examreview-reasonfield" name="reason" rows="4" maxlength="{{max}}" required>{{reason}}</textarea>
+                <div class="form-check examreview-keep">
+                    <input class="form-check-input" type="checkbox" name="keep" value="1" id="examreview-keep">
+                    <label class="form-check-label" for="examreview-keep">{{#str}}reply_keep, local_examreview{{/str}}</label>
+                </div>
+                <details class="examreview-note"{{#note}} open{{/note}}>
+                    <summary>{{#str}}note_add, local_examreview{{/str}}</summary>
+                    <textarea class="form-control" name="note" rows="2" maxlength="{{max}}" aria-label="{{#str}}note, local_examreview{{/str}}">{{note}}</textarea>
+                </details>
+                {{#held}}<p class="examreview-muted">{{#str}}held_hint, local_examreview{{/str}}</p>{{/held}}
+                <div class="examreview-actions">
+                    <button type="submit" class="btn btn-primary" name="next" value="1">{{#str}}savenext, local_examreview{{/str}}</button>
+                    <button type="submit" class="btn btn-outline-secondary">{{button}}</button>
+                </div>
+                <div class="examreview-muted examreview-keys">{{#str}}keys, local_examreview{{/str}}</div>
+            </form>
+            {{/form}}
+            {{#canreopen}}
+            <form method="post" action="case.php" class="examreview-card">
+                <input type="hidden" name="id" value="{{cmid}}"><input type="hidden" name="case" value="{{case}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="action" value="reopen">
+                <p>{{#str}}reopen_desc, local_examreview{{/str}}</p>
+                <button type="submit" class="btn btn-outline-secondary" data-modal="confirmation" data-modal-title-str='["reopen", "local_examreview"]' data-modal-content-str='["reopen_ask", "local_examreview"]' data-modal-yes-button-str='["reopen", "local_examreview"]'>{{#str}}reopen, local_examreview{{/str}}</button>
+            </form>
+            {{/canreopen}}
+        </div>
+    </div>
+</div>
