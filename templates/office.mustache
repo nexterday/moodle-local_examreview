@@ -1,0 +1,69 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_examreview/office
+
+    All formal reviews of a course category.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "filters": [
+            {
+                "name": "Running",
+                "active": true,
+                "url": "#"
+            }
+        ],
+        "rows": [
+            {
+                "quiz": "Final exam",
+                "course": "Physics 101",
+                "url": "#",
+                "state": "Open",
+                "dates": "1 to 15 January",
+                "total": 12,
+                "waiting": 3,
+                "age": "9 days",
+                "overdue": true
+            }
+        ],
+        "paging": ""
+    }
+}}
+<h2 class="examreview-title mb-3">{{#str}}office, local_examreview{{/str}}</h2>
+<nav class="examreview-attempts" aria-label="{{#str}}office_filter, local_examreview{{/str}}">
+    {{#filters}}<a class="btn btn-sm {{#active}}btn-secondary{{/active}}{{^active}}btn-outline-secondary{{/active}}" href="{{url}}"{{#active}} aria-current="page"{{/active}}>{{name}}</a>{{/filters}}
+</nav>
+{{#rows}}
+<div class="examreview-card examreview-row">
+    <div class="examreview-grow">
+        <strong><a href="{{url}}">{{quiz}}</a></strong> <span class="examreview-badge">{{state}}</span>
+        <div>{{course}}</div>
+        {{#dates}}<div class="examreview-muted">{{dates}}</div>{{/dates}}
+    </div>
+    <div class="examreview-figures">
+        <div>{{#str}}office_cases, local_examreview, {{total}}{{/str}}</div>
+        <div>{{#str}}office_open, local_examreview, {{waiting}}{{/str}}</div>
+        {{#age}}<div>{{#str}}office_oldest, local_examreview, {{age}}{{/str}} {{#overdue}}<span class="examreview-badge examreview-badge-late">{{#str}}office_late, local_examreview{{/str}}</span>{{/overdue}}</div>{{/age}}
+    </div>
+</div>
+{{/rows}}
+{{^rows}}<div class="examreview-empty"><p>{{#str}}office_none, local_examreview{{/str}}</p></div>{{/rows}}
+{{{paging}}}

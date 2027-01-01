@@ -108,6 +108,9 @@ final class staff_header implements \core\output\renderable, \core\output\templa
         if ($review && !$review->is_formal() && $review->is_published()) {
             $pages['classview'] = ['viewcases'];
         }
+        if ($review && $review->is_formal() && $review->is_published()) {
+            $pages['record'] = ['viewlog'];
+        }
         $tabs = [];
         foreach ($pages as $script => $rights) {
             $can = array_filter($rights, fn($right) => $this->access->can($right));

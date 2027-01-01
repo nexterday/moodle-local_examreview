@@ -25,6 +25,13 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$ADMIN->add('reports', new admin_externalpage(
+    'local_examreview_office',
+    new lang_string('office', 'local_examreview'),
+    new moodle_url('/local/examreview/office.php'),
+    'local/examreview:overview'
+));
+
 if ($hassiteconfig) {
     $settings = new admin_settingpage('local_examreview', new lang_string('pluginname', 'local_examreview'));
     $ADMIN->add('localplugins', $settings);

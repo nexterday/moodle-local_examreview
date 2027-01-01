@@ -30,7 +30,7 @@ namespace local_examreview\local;
  */
 final class review_repository {
     /** @var string[] What staff can change. Everything else is set by the plugin itself. */
-    private const EDITABLE = [
+    public const EDITABLE = [
         'mode', 'timeopen', 'timeclose', 'timeobject', 'showmarks', 'showcorrectness', 'showrightanswer', 'showfeedback',
         'showgeneral', 'showcomment', 'showhistory', 'showtotal', 'allowobject', 'allowwhole', 'showmarkers', 'blind',
         'holdrelease', 'twoperson', 'allowlower', 'networks', 'usecode', 'maxminutes', 'usebooking', 'place', 'instructions',

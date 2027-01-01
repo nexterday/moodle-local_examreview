@@ -1,0 +1,88 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_examreview/record
+
+    Steps of a review with the files to download.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "cmid": 1,
+        "person": 0,
+        "sesskey": "abc",
+        "hidden": false,
+        "broken": false,
+        "check": "All 12 entries are complete and unchanged.",
+        "people": [
+            {
+                "id": 5,
+                "name": "Mia Keller",
+                "selected": false
+            }
+        ],
+        "rows": [
+            {
+                "time": "2027-01-01 10:00:00 +01:00",
+                "who": "Alex Winter",
+                "action": "Mark changed",
+                "student": "Mia Keller",
+                "question": "4",
+                "detail": "2 to 3"
+            }
+        ],
+        "paging": ""
+    }
+}}
+{{#hidden}}<div class="alert alert-info">{{#str}}record_hidden, local_examreview{{/str}}</div>{{/hidden}}
+<div class="examreview-card examreview-examhead">
+    <form method="get" action="record.php" class="examreview-grow">
+        <input type="hidden" name="id" value="{{cmid}}">
+        {{#people.0}}
+        <label for="examreview-person" class="mb-1">{{#str}}record_about, local_examreview{{/str}}</label>
+        <div class="examreview-actions">
+            <select class="form-select w-auto" id="examreview-person" name="person">
+                <option value="0">{{#str}}record_everybody, local_examreview{{/str}}</option>
+                {{#people}}<option value="{{id}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/people}}
+            </select>
+            <button type="submit" class="btn btn-outline-secondary">{{#str}}show, core{{/str}}</button>
+        </div>
+        {{/people.0}}
+    </form>
+    <form method="post" action="record.php" class="examreview-actions">
+        <input type="hidden" name="id" value="{{cmid}}"><input type="hidden" name="person" value="{{person}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
+        <button type="submit" name="format" value="pdf" class="btn btn-primary">{{#str}}record_pdf, local_examreview{{/str}}</button>
+        <button type="submit" name="format" value="csv" class="btn btn-outline-secondary">{{#str}}record_csv, local_examreview{{/str}}</button>
+    </form>
+</div>
+<p class="{{#broken}}alert alert-danger{{/broken}}{{^broken}}examreview-muted{{/broken}}">{{check}} {{#str}}record_proof, local_examreview{{/str}}</p>
+<div class="table-responsive" tabindex="0" role="region" aria-label="{{#str}}record_log, local_examreview{{/str}}">
+    <table class="table examreview-table">
+        <thead><tr>
+            <th scope="col">{{#str}}record_time, local_examreview{{/str}}</th><th scope="col">{{#str}}record_who, local_examreview{{/str}}</th>
+            <th scope="col">{{#str}}record_action, local_examreview{{/str}}</th><th scope="col">{{#str}}student, local_examreview{{/str}}</th>
+            <th scope="col">{{#str}}record_question, local_examreview{{/str}}</th><th scope="col">{{#str}}record_detail, local_examreview{{/str}}</th>
+        </tr></thead>
+        <tbody>
+            {{#rows}}<tr><td>{{time}}</td><td>{{who}}</td><td>{{action}}</td><td>{{student}}</td><td>{{question}}</td><td>{{detail}}</td></tr>{{/rows}}
+            {{^rows}}<tr><td colspan="6">{{#str}}record_none, local_examreview{{/str}}</td></tr>{{/rows}}
+        </tbody>
+    </table>
+</div>
+{{{paging}}}

@@ -92,6 +92,7 @@ final class practice_page implements \core\output\renderable, \core\output\templ
             ]),
             'percent' => $wrong ? round(100 * count($settled) / count($wrong)) : 100,
             'allright' => !$wrong,
+            'retention' => (int) get_config('local_examreview', 'retentionlearning'),
             'finished' => $wrong && count($wrong) === count($settled),
             'pointsurl' => (new \moodle_url('/local/examreview/points.php', ['id' => $this->access->course->id]))->out(false),
             'attempts' => count($attempts) < 2 ? [] : array_values(array_map(fn($row) => [

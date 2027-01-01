@@ -62,6 +62,25 @@ final class record {
     }
 
     /**
+     * Writes the steps of another site. They get a new chain, because the numbers in them are new.
+     *
+     * @param review $review the review
+     * @param \stdClass[] $rows steps in their order, without reviewid and hashes
+     */
+    public static function import(review $review, array $rows): void {
+        util::locked('log' . $review->get_id(), function () use ($review, $rows) {
+            global $DB;
+            $previous = null;
+            foreach ($rows as $row) {
+                $row->reviewid = $review->get_id();
+                $row->previoushash = $previous;
+                $row->hash = $previous = self::hash($row);
+            }
+            $DB->insert_records('local_examreview_log', $rows);
+        });
+    }
+
+    /**
      * Hash of one row.
      *
      * @param \stdClass $row the row

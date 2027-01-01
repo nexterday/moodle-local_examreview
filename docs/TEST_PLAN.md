@@ -107,3 +107,19 @@ A single test: `vendor/bin/phpunit --filter test_mark_survives_regrade local/exa
 - [ ] **TP-62 Ask.** Two students ask about the same question, the teacher answers once. Expected: both get a message without the answer in it, and see the answer on the page; the teacher sees no names. With separate groups a tutor sees and answers only the own group. Automatic: `practice_test`, `practice.feature`.
 - [ ] **TP-63 Open points.** Solve one question and put another aside. Expected: both leave "My open points"; the second can be taken back.
 - [ ] **TP-64 Class.** Compare "Without full marks" with the statistics of the quiz. Expected: the same numbers; questions most students missed are marked as worth repeating.
+
+### Record, exam office and life of the data
+
+- [ ] **TP-65 Record.** As a manager, open "Record", download PDF and CSV, once for the exam and once for one student. Expected: times with the time zone, names, objections, decisions, marks before and after. The checksum is the same in both files and in a second download. No internal note is in it. Automatic: `record_test`, `record.feature`.
+- [ ] **TP-66 Changed by hand.** Change the time of one row of `local_examreview_log` in the database. Expected: the page and both files say at which entry the chain is broken. Automatic: `record_test`.
+- [ ] **TP-67 Blind review.** Open the record of a review without names while an objection is open. Expected: "Student 1" and so on, no choice of a student; names after everything is released. A teacher has no permission. Automatic: `record_test`.
+- [ ] **TP-68 CSV in a spreadsheet.** Send an objection that begins with `=1+1` and open the CSV in LibreOffice and Excel. Expected: the text appears, nothing is calculated, umlauts are right.
+- [ ] **TP-69 Exam office.** Give somebody the manager role in one category only. Expected: the overview lists the reviews of this category and those below it, with open objections and the age of the oldest; the address of another category is refused. Automatic: `record_test`, `record.feature`.
+- [ ] **TP-70 Deleted attempt, quiz, course.** Delete one attempt with an objection, then the quiz, then another course. Expected: the objection disappears and the record keeps a line about it; with the quiz or the course everything disappears. Automatic: `record_test`.
+- [ ] **TP-71 Course reset.** Reset a course with "Delete all quiz attempts" and a new start date. Expected: the review is a draft with its settings and moved dates, without any data of a person. Automatic: `record_test`.
+- [ ] **TP-72 Keeping time.** Set the time for formal reviews to 1 month for a review that ended two months ago, and run the daily task. Expected: a message to the teachers with the date, deletion two weeks later and not before. With a longer time in between nothing is deleted. Automatic: `record_test`.
+- [ ] **TP-73 Backup with people.** Back up a course with an open and a decided objection and restore it on another site. Expected: objections, decisions, own dates and record are there, the room code is a new one, no message is sent. Automatic: `restore_test`.
+- [ ] **TP-74 Copy.** Duplicate the quiz, and import it into another course. Expected: a draft with the same settings and no data of a person. Automatic: `restore_test`.
+- [ ] **TP-75 Edited backup.** Change states, kinds and person numbers in `module.xml` before the restore. Expected: unknown values become defaults, rows that do not fit are left out, no error. Automatic: `restore_test`.
+- [ ] **TP-76 Privacy.** Export and delete a student and a teacher under "Data requests". Expected: no export has the name of another person or a decision before its release; after the deletion of the teacher the decision stays without the name. Automatic: `provider_test`.
+- [ ] **TP-77 Regrade afterwards.** Decide an objection with a new mark, then regrade the quiz. Expected: the decided mark stays. Automatic: `record_test`.

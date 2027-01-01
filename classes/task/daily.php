@@ -30,12 +30,13 @@ use local_examreview\local\case_list;
 use local_examreview\local\case_service;
 use local_examreview\local\notifier;
 use local_examreview\local\readiness;
+use local_examreview\local\retention;
 use local_examreview\local\review;
 use local_examreview\local\review_repository;
 use local_examreview\local\util;
 
 /**
- * Finds quizzes that were opened again after their review was published.
+ * Daily work: quizzes that were opened again, messages to staff, and data whose time is over.
  */
 class daily extends \core\task\scheduled_task {
     /**
@@ -56,6 +57,7 @@ class daily extends \core\task\scheduled_task {
         }
         $this->check_doors();
         $this->tell_staff();
+        retention::run();
     }
 
     /**

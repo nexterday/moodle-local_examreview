@@ -39,7 +39,10 @@ final class notifier {
     private const TO_ALL = ['published', 'changed', 'withdrawn', 'corrected', 'uncorrected'];
 
     /** @var string[] Messages to staff, with the right the reader needs when they are sent. */
-    private const TO_STAFF = ['door' => 'manage', 'newcases' => 'viewcases', 'overdue' => 'viewcases', 'questions' => 'viewcases'];
+    private const TO_STAFF = [
+        'door' => 'manage', 'retention' => 'manage', 'newcases' => 'viewcases', 'overdue' => 'viewcases',
+        'questions' => 'viewcases',
+    ];
 
     /**
      * Queues a message.
@@ -200,7 +203,8 @@ final class notifier {
         self::as_reader($user, $access, function () use ($access, $user, $kind, $data) {
             $names = self::get_names($access);
             $page = 'setup';
-            if ($kind !== 'door') {
+            $names->date = util::date($access->get_review()->get_int('timedelete'));
+            if (!in_array($kind, ['door', 'retention'])) {
                 // Counted for the reader, so that nobody learns how many there are in other groups.
                 $after = (int) ($data->after ?? 0);
                 $states = $kind === 'newcases' ? [case_service::SUBMITTED] : case_list::OPEN;
