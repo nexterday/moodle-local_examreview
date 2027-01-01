@@ -449,6 +449,8 @@ final class record_export {
             ['escape' => false]
         ));
         $pdf->SetTitle($title);
+        $pdf->SetFont($font, '', 8);
+        $title = self::get_printable($pdf, $title);
         $pdf->setPrintHeader(false);
         $pdf->setFooterFont([$font, '', 8]);
         $pdf->SetMargins(12, 12, 12);
@@ -497,6 +499,20 @@ final class record_export {
     }
 
     /**
+     * Replaces characters the font does not have by their code, such as [U+1F600]. The library would print PHP warnings
+     * into the file. The CSV file keeps the characters.
+     *
+     * @param \pdf $pdf the file, with its font set
+     * @param string $text the text
+     * @return string
+     */
+    private static function get_printable(\pdf $pdf, string $text): string {
+        return preg_replace_callback('/[^\x00-\x7F]/u', function (array $found) use ($pdf): string {
+            return $pdf->isCharDefined($found[0]) ? $found[0] : sprintf('[U+%04X]', \core_text::utf8ord($found[0]));
+        }, $text);
+    }
+
+    /**
      * Draws one row.
      *
      * @param \pdf $pdf the file
@@ -507,6 +523,7 @@ final class record_export {
         $lines = 1;
         foreach ($row as $number => $text) {
             // A text longer than half a page would leave it. The CSV file always has all of it.
+            $text = self::get_printable($pdf, $text);
             $row[$number] = \core_text::strlen($text) > 1500 ? \core_text::substr($text, 0, 1500) . ' (...)' : $text;
             $lines = max($lines, $pdf->getNumLines($row[$number], $widths[$number]));
         }

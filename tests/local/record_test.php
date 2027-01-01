@@ -121,7 +121,8 @@ final class record_test extends \advanced_testcase {
      * Content of the files: texts, names, marks, no formula, no internal note, the same checksum twice.
      */
     public function test_files(): void {
-        $this->fill();
+        global $DB;
+        $cases = $this->fill();
         $export = new record_export($this->access());
         $csv = $export->to_csv();
         foreach (['"\'=1+1 ""Is"" my answer"', 'p<0.05 & <b>Ann</b>', "Mia O'Neil & Co", 'You are right.', '0.8,1'] as $part) {
@@ -131,13 +132,16 @@ final class record_test extends \advanced_testcase {
         $sum = record_export::get_checksum($export->get_parts());
         $this->assertStringContainsString($sum, $csv);
         $this->assertSame($sum, record_export::get_checksum((new record_export($this->access()))->get_parts()));
-        $this->assertStringStartsWith('%PDF-', $export->to_pdf());
 
         $one = (new record_export($this->access(), (int) $this->students[1]->id))->to_csv();
         $this->assertStringContainsString('p<0.05', $one);
         $this->assertStringNotContainsString('Mia', $one);
         $this->assertSame("'-x", record_export::cell('-x'));
         $this->assertSame('-1.5', record_export::cell('-1.5'));
+
+        // An emoji and letters the font of the PDF does not have must not print warnings into the file.
+        $DB->set_field('local_examreview_entry', 'text', "Right! \u{1F600} \u{4E2D}\u{6587} \u{0645}", ['caseid' => $cases[1]->id]);
+        $this->assertStringStartsWith('%PDF-', (new record_export($this->access()))->to_pdf());
     }
 
     /**

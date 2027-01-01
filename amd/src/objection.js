@@ -51,10 +51,14 @@ class Objection {
     constructor(form, ids) {
         this.form = form;
         this.ids = {...ids};
-        this.saved = this.getValues();
+        // What the server has sent, not what is in the fields: somebody may have typed before this script was loaded.
+        const reasons = [...form.elements].filter((field) => field.name === 'reason' && field.defaultChecked);
+        this.saved = {reason: reasons[0]?.value ?? '', text: form.elements.text.defaultValue};
         this.timer = null;
         this.running = null;
         this.sending = false;
+        /** Whether the note below the text says that there is no connection. */
+        this.offline = false;
         form.addEventListener('input', () => this.plan());
         form.addEventListener('change', () => this.plan());
         form.addEventListener('submit', (event) => this.submit(event));
@@ -63,6 +67,9 @@ class Objection {
                 event.preventDefault();
             }
         });
+        if (this.isChanged()) {
+            this.plan();
+        }
     }
 
     /**
@@ -105,7 +112,7 @@ class Objection {
         if (this.running) {
             await this.running;
         }
-        if (!this.isChanged()) {
+        if (!this.isChanged() && !this.offline) {
             return true;
         }
         this.running = this.request();
@@ -135,6 +142,7 @@ class Objection {
             }, {methodname: 'core_session_touch', args: {}}], true, true, true, LIMIT));
             revision.value = answer.revision;
             this.saved = values;
+            this.offline = false;
             await this.tell(answer.revision ? 'object_kepttime' : '', answer.time);
             return true;
         } catch (error) {
@@ -146,6 +154,7 @@ class Objection {
                 return false;
             }
             if (key === 'object_offline') {
+                this.offline = true;
                 this.timer = setTimeout(() => this.save(), AGAIN);
             }
             await this.tell(key, null, true);
