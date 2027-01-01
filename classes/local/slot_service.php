@@ -29,6 +29,9 @@ namespace local_examreview\local;
  * Creates times with a number of places, and books them.
  */
 final class slot_service {
+    /** @var int How often one person can book or give back in ten minutes. */
+    private const BOOKED = 30;
+
     /** @var int Most times that can be created at once. */
     public const MAX_SERIES = 50;
 
@@ -193,6 +196,7 @@ final class slot_service {
         global $USER;
         $userid = (int) $USER->id;
         $review = self::require_open($access);
+        util::limit('book', self::BOOKED);
         util::locked('slots' . $review->get_id(), function () use ($access, $review, $slotid, $userid) {
             global $DB;
             if (!self::can_book($access, $userid)) {
@@ -229,6 +233,7 @@ final class slot_service {
         if (!self::can_book($access, (int) $USER->id)) {
             throw new \moodle_exception('error_nobooking', 'local_examreview');
         }
+        util::limit('book', self::BOOKED);
         $DB->delete_records('local_examreview_booking', ['reviewid' => $review->get_id(), 'userid' => $USER->id]);
         record::add($review, 'bookingcancelled', ['relateduserid' => (int) $USER->id]);
     }

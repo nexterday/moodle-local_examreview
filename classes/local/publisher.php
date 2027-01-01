@@ -124,7 +124,8 @@ final class publisher {
         global $DB;
         return $DB->record_exists('local_examreview_visit', ['reviewid' => $review->get_id()])
             || $DB->record_exists('local_examreview_case', ['reviewid' => $review->get_id()])
-            || $DB->record_exists('local_examreview_practice', ['reviewid' => $review->get_id()]);
+            || $DB->record_exists('local_examreview_practice', ['reviewid' => $review->get_id()])
+            || $DB->record_exists('local_examreview_question', ['reviewid' => $review->get_id()]);
     }
 
     /**

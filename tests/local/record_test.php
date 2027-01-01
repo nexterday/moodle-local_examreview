@@ -333,4 +333,20 @@ final class record_test extends \advanced_testcase {
         retention::run();
         $this->assertSame(0, array_sum($this->count_rows()));
     }
+
+    /**
+     * A text that was taken back and is being changed was not sent, so staff do not find it in the record.
+     */
+    public function test_unsent_text(): void {
+        $this->fill();
+        $student = $this->getDataGenerator()->create_and_enrol($this->exam->course);
+        $attemptid = (int) $this->generator->create_attempt($this->exam, (int) $student->id)->get_attemptid();
+        $this->setUser($student);
+        $case = case_service::submit($this->access(), $attemptid, 1, 'unclear', 'This was sent.');
+        case_service::withdraw($this->access(), $attemptid, 1);
+        case_service::save_draft($this->access(), $attemptid, 1, 'unclear', 'Nobody reads this yet.', $case->revision + 1);
+        $this->setAdminUser();
+        $content = json_encode((new record_export($this->access()))->get_parts());
+        $this->assertStringNotContainsString('Nobody reads this yet.', $content);
+    }
 }

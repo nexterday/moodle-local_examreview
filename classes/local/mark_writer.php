@@ -54,19 +54,22 @@ final class mark_writer {
     }
 
     /**
-     * Who has marked an answer first by hand.
+     * Marks somebody has given to an answer by hand, here or in the quiz.
      *
      * @param quiz_attempt $attempt the attempt
      * @param int $slot the question
-     * @return int 0 when only the question itself has marked it
+     * @param int $userid the person
+     * @return float[]
      */
-    public static function get_marker(quiz_attempt $attempt, int $slot): int {
-        foreach ($attempt->get_question_attempt($slot)->get_step_iterator() as $step) {
-            if ($step->has_behaviour_var('mark') && (int) $step->get_user_id() !== (int) $attempt->get_userid()) {
-                return (int) $step->get_user_id();
+    public static function get_marks_by(quiz_attempt $attempt, int $slot, int $userid): array {
+        $answer = $attempt->get_question_attempt($slot);
+        $marks = [];
+        foreach ($answer->get_step_iterator() as $step) {
+            if ($step->has_behaviour_var('mark') && (int) $step->get_user_id() === $userid) {
+                $marks[] = (float) $step->get_fraction() * (float) $answer->get_max_mark();
             }
         }
-        return 0;
+        return $marks;
     }
 
     /**
@@ -104,6 +107,7 @@ final class mark_writer {
         $usage = \question_engine::load_questions_usage_by_activity($attempt->get_uniqueid());
         $answer = $usage->get_question_attempt($slot);
         $present = $answer->get_mark();
+        // The decision was made about the mark on the screen. If there is another one by now, it has to be looked at again.
         if (($present === null) !== ($expected === null) || abs((float) $present - (float) $expected) > self::TINY) {
             throw new \moodle_exception('error_markchanged', 'local_examreview');
         }
@@ -121,6 +125,7 @@ final class mark_writer {
         [$comment, $format] = self::get_comment($access, $answer);
         $usage->manual_grade($slot, $comment, $mark, $format);
         \question_engine::save_questions_usage_by_activity($usage);
+        // The quiz takes the grade from the total in its own table, so the total has to be written first.
         $DB->update_record('quiz_attempts', (object) [
             'id' => $attemptid, 'sumgrades' => $usage->get_total_mark(), 'timemodified' => util::now(),
         ]);

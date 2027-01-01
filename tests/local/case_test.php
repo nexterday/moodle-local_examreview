@@ -165,8 +165,8 @@ final class case_test extends \advanced_testcase {
             0
         ));
         $this->mock_clock_with_frozen();
-        $this->assert_refused('error_busy', function () use ($access) {
-            for ($i = 0; $i < 41; $i++) {
+        $this->assert_refused('error_toooften', function () use ($access) {
+            for ($i = 0; $i < 401; $i++) {
                 case_service::save_draft($access, $this->attemptid, 2, '', "text $i", $i);
             }
         });
@@ -282,5 +282,19 @@ final class case_test extends \advanced_testcase {
         $this->assertStringContainsString('Being worked on', $html);
         $this->assertStringNotContainsString('Decided', $html);
         $this->assertStringNotContainsString('value="withdraw"', $html);
+    }
+
+    /**
+     * Sending and taking back in a loop would fill the record for ever.
+     */
+    public function test_too_often(): void {
+        $this->open();
+        $this->mock_clock_with_frozen();
+        $this->assert_refused('error_toooften', function () {
+            for ($number = 0; $number < 70; $number++) {
+                case_service::submit($this->access(), $this->attemptid, 1, 'unclear', "Text $number");
+                case_service::withdraw($this->access(), $this->attemptid, 1);
+            }
+        });
     }
 }

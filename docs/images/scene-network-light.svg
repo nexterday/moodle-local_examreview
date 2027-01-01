@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. A student writes an objection and it is saved on the server. The network fails: the text stays on the page, which says that there is no connection. The network returns and the text is saved without a click.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="170" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">1 while writing</text>
+<rect x="20" y="72" width="116" height="80" rx="5" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<path d="M78.0 152v10M56.0 163h44" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="78.0" y="62" font-size="14" font-weight="400" fill="#59636e" text-anchor="middle" xml:space="preserve">student</text>
+<text x="78.0" y="118" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">12 / 4</text>
+<path d="M144 112H188" fill="none" stroke="#0f766e" stroke-width="3"/>
+<path d="M198 112l-13-8v16z" fill="#0f766e"/>
+<text x="234" y="118" font-size="15" font-weight="700" fill="#0f766e" text-anchor="middle" xml:space="preserve">saved</text>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Saved after each pause</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">in typing.</text>
+<path d="M303 147l-12-9v18z" fill="#59636e"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="322" y="4" width="140" height="24" fill="#ffffff"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">2 no network</text>
+<rect x="326" y="72" width="116" height="80" rx="5" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<path d="M384.0 152v10M362.0 163h44" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="384.0" y="62" font-size="14" font-weight="400" fill="#59636e" text-anchor="middle" xml:space="preserve">student</text>
+<text x="384.0" y="118" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">12 / 4 = 3</text>
+<path d="M450 112H466.0M488.0 112H504" fill="none" stroke="#b42318" stroke-width="3"/>
+<path d="M470.0 103l14 18m0-18l-14 18" fill="none" stroke="#b42318" stroke-width="3"/>
+<text x="540" y="118" font-size="15" font-weight="700" fill="#b42318" text-anchor="middle" xml:space="preserve">waits</text>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The text stays, and the</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">page says so.</text>
+<path d="M609 147l-12-9v18z" fill="#59636e"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="628" y="4" width="140" height="24" fill="#ffffff"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">3 back again</text>
+<rect x="632" y="72" width="116" height="80" rx="5" fill="none" stroke="#0f766e" stroke-width="2.4"/>
+<path d="M690.0 152v10M668.0 163h44" fill="none" stroke="#0f766e" stroke-width="2.4"/>
+<text x="690.0" y="62" font-size="14" font-weight="400" fill="#59636e" text-anchor="middle" xml:space="preserve">student</text>
+<text x="690.0" y="118" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">12 / 4 = 3</text>
+<path d="M756 112H800" fill="none" stroke="#0f766e" stroke-width="3"/>
+<path d="M810 112l-13-8v16z" fill="#0f766e"/>
+<text x="846" y="118" font-size="15" font-weight="700" fill="#0f766e" text-anchor="middle" xml:space="preserve">saved</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Saved without a click.</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Then the student sends it.</text>
+</g>
+</svg>

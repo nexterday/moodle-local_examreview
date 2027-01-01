@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" role="img" aria-labelledby="t">
+<title id="t">Page of the student. On top the numbers of all questions and the time left. Below, question 7 with the answer, the mark and the comment; beside it the objection with a reason, a text that is saved while typing, and the button Send objection.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="18" width="896" height="372" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="6" width="418" height="24" fill="#ffffff"/>
+<text x="24" y="24" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">the marked exam, as the student sees it</text>
+<rect x="26" y="46" width="52" height="34" rx="4" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<text x="52" y="69" font-size="16" font-weight="400" fill="#1f2328" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="88" y="46" width="52" height="34" rx="4" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<text x="114" y="69" font-size="16" font-weight="400" fill="#1f2328" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="150" y="46" width="52" height="34" rx="4" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<text x="176" y="69" font-size="16" font-weight="400" fill="#b42318" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="212" y="46" width="52" height="34" rx="4" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<text x="238" y="69" font-size="16" font-weight="400" fill="#1f2328" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="274" y="46" width="52" height="34" rx="4" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<text x="300" y="69" font-size="16" font-weight="400" fill="#1f2328" text-anchor="middle" xml:space="preserve">5</text>
+<rect x="336" y="46" width="52" height="34" rx="4" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<text x="362" y="69" font-size="16" font-weight="400" fill="#1f2328" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="398" y="46" width="52" height="34" rx="4" fill="none" stroke="#0f766e" stroke-width="3"/>
+<text x="424" y="69" font-size="16" font-weight="700" fill="#0f766e" text-anchor="middle" xml:space="preserve">7</text>
+<rect x="460" y="46" width="52" height="34" rx="4" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<text x="486" y="69" font-size="16" font-weight="400" fill="#1f2328" text-anchor="middle" xml:space="preserve">8</text>
+<rect x="522" y="46" width="52" height="34" rx="4" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<text x="548" y="69" font-size="16" font-weight="400" fill="#b42318" text-anchor="middle" xml:space="preserve">9</text>
+<rect x="584" y="46" width="52" height="34" rx="4" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<text x="610" y="69" font-size="16" font-weight="400" fill="#1f2328" text-anchor="middle" xml:space="preserve">10</text>
+<text x="876" y="69" font-size="15" font-weight="400" fill="#59636e" text-anchor="end" xml:space="preserve">24 min left</text>
+<rect x="26" y="112" width="500" height="256" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="40" y="100" width="119" height="24" fill="#ffffff"/>
+<text x="48" y="118" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">question 7</text>
+<text x="48" y="150" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">12 N push a cart of 4 kg. What is its</text>
+<text x="48" y="173" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">acceleration?</text>
+<text x="48" y="212" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">your answer     3 m/s²</text>
+<text x="48" y="238" font-size="16" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">right answer    48 m/s²</text>
+<text x="48" y="264" font-size="16" font-weight="700" fill="#b42318" text-anchor="start" xml:space="preserve">mark            0 of 2</text>
+<path d="M48 284H504" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="48" y="314" font-size="15" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">comment</text>
+<text x="48" y="340" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Mass times force is not it.</text>
+<rect x="548" y="112" width="328" height="256" fill="none" stroke="#0f766e" stroke-width="1.6"/>
+<rect x="562" y="100" width="160" height="24" fill="#ffffff"/>
+<text x="570" y="118" font-size="17" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">your objection</text>
+<text x="570" y="150" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">(x) the mark is wrong</text>
+<text x="570" y="175" font-size="16" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">( ) the question is unclear</text>
+<rect x="570" y="194" width="284" height="74" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<text x="582" y="220" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">12 / 4 = 3, so my answer</text>
+<text x="582" y="243" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">is right.</text>
+<text x="570" y="294" font-size="15" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">saved at 14:02, not sent yet</text>
+<rect x="570" y="312" width="172" height="38" rx="4" fill="#0f766e"/>
+<text x="656" y="337" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">Send objection</text>
+</g>
+</svg>

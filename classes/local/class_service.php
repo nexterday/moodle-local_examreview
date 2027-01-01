@@ -33,8 +33,8 @@ final class class_service {
      * Questions of the quiz with what the class has done about them, the most missed first.
      *
      * @param access $access the quiz and its review
-     * @return \stdClass enough (whether the notes can be counted), people, needed, questions (rows with entryid,
-     *     name, slots, answers, missed, tried, solved, causes)
+     * @return \stdClass enough (whether the notes can be counted), complete (whether those of all questions are),
+     *     people, needed, questions (rows with entryid, name, slots, answers, missed, tried, solved, causes)
      */
     public static function get_view(access $access): \stdClass {
         global $DB;
@@ -61,15 +61,21 @@ final class class_service {
             'needed' => max(1, (int) get_config('local_examreview', 'mingroup')),
         ];
         $view->enough = $view->people >= $view->needed;
-        foreach ($view->enough ? $rows : [] as $row) {
-            $question = $questions[$row->entryid] ?? null;
-            if ($question) {
-                $question->tried += $row->tries ? 1 : 0;
-                $question->solved += $row->solved ? 1 : 0;
-                if ($row->cause) {
-                    $question->causes[$row->cause] = ($question->causes[$row->cause] ?? 0) + 1;
-                }
+        $view->complete = true;
+        $groups = [];
+        foreach ($rows as $row) {
+            $groups[$row->entryid][] = $row;
+        }
+        foreach ($groups as $entryid => $own) {
+            $question = $questions[$entryid] ?? null;
+            // Each question on its own: with one single person behind it, the report of the quiz would give the name away.
+            if (!$question || count(array_unique(array_column($own, 'userid'))) < $view->needed) {
+                $view->complete = false;
+                continue;
             }
+            $question->tried = count(array_filter($own, fn($row) => $row->tries));
+            $question->solved = count(array_filter($own, fn($row) => $row->solved));
+            $question->causes = array_count_values(array_filter(array_column($own, 'cause')));
         }
         uasort($questions, fn($a, $b) => $b->missed / $b->answers <=> $a->missed / $a->answers);
         $view->questions = $questions;

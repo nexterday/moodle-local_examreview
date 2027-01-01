@@ -64,6 +64,23 @@ final class util {
     }
 
     /**
+     * Counts what the present person does and stops when it is too much. Ten minutes are one round.
+     *
+     * @param string $what short name, only letters
+     * @param int $most how often it is allowed in ten minutes
+     */
+    public static function limit(string $what, int $most): void {
+        global $USER;
+        $cache = \core_cache\cache::make('local_examreview', 'counters');
+        $key = $what . $USER->id . 'm' . intdiv(self::now(), 10 * MINSECS);
+        $count = (int) $cache->get($key);
+        if ($count >= $most) {
+            throw new \moodle_exception('error_toooften', 'local_examreview');
+        }
+        $cache->set($key, $count + 1);
+    }
+
+    /**
      * Runs something in a transaction and takes everything back when it fails.
      *
      * @param callable $work the work

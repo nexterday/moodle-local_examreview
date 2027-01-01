@@ -158,8 +158,8 @@ final class staff_header implements \core\output\renderable, \core\output\templa
         if ($held) {
             return ['text' => get_string('next_release', 'local_examreview', $held), 'url' => $desk];
         }
-        $finish = $state === review::DECIDING && $this->access->can('manage') && !desk_service::count_unsettled($review);
-        return $finish ? ['text' => get_string('next_finish', 'local_examreview'), 'url' => $desk] : null;
+        return desk_service::can_finish($this->access)
+            ? ['text' => get_string('next_finish', 'local_examreview'), 'url' => $desk] : null;
     }
 
     /**

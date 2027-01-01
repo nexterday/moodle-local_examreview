@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. One teacher recommends a decision. A second person sees it and decides; the mark changes only then. The student gets the reason, without the names of both.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="129" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">1 recommend</text>
+<text x="22" y="92" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">teacher A</text>
+<text x="22" y="122" font-size="15" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">  uphold, 2 of 2</text>
+<text x="22" y="152" font-size="15" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">mark stays 0 of 2</text>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The mark does not change</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">yet.</text>
+<path d="M303 147l-12-9v18z" fill="#59636e"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="322" y="4" width="98" height="24" fill="#ffffff"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">2 decide</text>
+<text x="328" y="92" font-size="15" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">teacher A   recommended</text>
+<text x="328" y="122" font-size="15" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">teacher B   decides</text>
+<text x="328" y="152" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">mark        2 of 2</text>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Nobody can be both for</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">the same objection.</text>
+<path d="M609 147l-12-9v18z" fill="#59636e"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="628" y="4" width="78" height="24" fill="#ffffff"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">3 tell</text>
+<text x="634" y="92" font-size="15" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">upheld, 2 of 2</text>
+<text x="634" y="122" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">&quot;The key was wrong.&quot;</text>
+<text x="634" y="152" font-size="15" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">names are not shown</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The student gets the</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">reason and a message.</text>
+</g>
+</svg>

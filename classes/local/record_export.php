@@ -295,7 +295,8 @@ final class record_export {
     }
 
     /**
-     * Objections with what the student has written.
+     * Objections with what the student has written. One that was taken back and is being changed is a draft again, and
+     * nobody of the staff may read a text that was not sent.
      *
      * @return array[]
      */
@@ -306,9 +307,9 @@ final class record_export {
             "SELECT e.id, c.receipt, c.userid, c.slot, c.timesubmitted, c.state, e.text
                FROM {local_examreview_case} c
                JOIN {local_examreview_entry} e ON e.caseid = c.id AND e.role = 'student'
-              WHERE c.reviewid = :reviewid AND c.timesubmitted > 0 AND $sql
+              WHERE c.reviewid = :reviewid AND c.timesubmitted > 0 AND c.state <> :draft AND $sql
            ORDER BY c.timesubmitted, c.id, e.id",
-            $params + ['reviewid' => $this->access->get_review()->get_id()]
+            $params + ['draft' => case_service::DRAFT, 'reviewid' => $this->access->get_review()->get_id()]
         );
         $this->load_names(array_column($rows, 'userid'));
         return array_values(array_map(fn($row) => [
