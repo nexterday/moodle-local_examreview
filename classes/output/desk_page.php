@@ -32,7 +32,6 @@ use local_examreview\local\correction_service;
 use local_examreview\local\desk_service;
 use local_examreview\local\page;
 use local_examreview\local\reply_service;
-use local_examreview\local\review;
 use local_examreview\local\util;
 
 /**
@@ -125,14 +124,13 @@ final class desk_page implements \core\output\renderable, \core\output\templatab
         $next = case_list::get_next($this->access);
         $held = case_list::count($this->access, [case_service::DECIDED]);
         $total = case_list::count($this->access, case_list::FILTERS['all']);
-        $deciding = $review->get_state() === review::DECIDING;
         $data = [
             'cmid' => (int) $this->access->cm->id,
             'sesskey' => sesskey(),
             'filters' => $this->get_filters(),
             'nextcase' => $next ? page::url($this->access, 'case', ['case' => $next])->out(false) : '',
             'canrelease' => $held && $this->access->can('decide') ? $held : false,
-            'canfinish' => $deciding && $this->access->can('manage') && !desk_service::count_unsettled($review),
+            'canfinish' => desk_service::can_finish($this->access),
             'empty' => $this->cases ? '' : get_string($total ? 'desk_nothing' : 'desk_none', 'local_examreview'),
             'replies' => $this->get_replies(),
             'isfinal' => $review->is_final(),

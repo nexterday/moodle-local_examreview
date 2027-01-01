@@ -135,6 +135,7 @@ final class access {
     public function can(string $right, ?int $userid = null): bool {
         global $USER;
         $userid ??= (int) $USER->id;
+        // A right of this plugin never opens more than the quiz does: no reports there means no objections here.
         $core = [
             'viewcases' => 'mod/quiz:viewreports', 'answer' => 'mod/quiz:viewreports', 'decide' => 'mod/quiz:grade',
             'correctall' => 'mod/quiz:regrade',
@@ -331,6 +332,7 @@ final class access {
         $window = $this->get_window($userid);
         $now = util::now();
         $slot = $this->needs_booking($userid) ? slot_service::get_own($this->get_review(), $userid) : null;
+        // Whoever has booked a time can look only then, whatever the dates of the review say.
         if ($slot) {
             return match (true) {
                 $now < (int) $slot->timestart => new status('slotearly', (int) $slot->timestart),

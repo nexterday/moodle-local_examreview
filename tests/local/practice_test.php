@@ -254,6 +254,15 @@ final class practice_test extends \advanced_testcase {
         $view = class_service::get_view($this->access());
         $this->assertTrue($view->enough);
         $this->assertEquals(['misread' => 2, 'guessed' => 1], reset($view->questions)->causes);
+        $this->assertTrue($view->complete);
+        $fourth = $this->getDataGenerator()->create_and_enrol($this->exam->course);
+        $this->generator->create_attempt($this->exam, (int) $fourth->id, [1 => 'False', 2 => 'frog']);
+        $this->practice($fourth)->describe(1, 'time', '');
+        $this->setUser($teacher);
+        $view = class_service::get_view($this->access());
+        $this->assertFalse($view->complete);
+        $causes = array_merge(...array_map(fn($question) => array_keys($question->causes), array_values($view->questions)));
+        $this->assertNotContains('time', $causes, 'One person behind a question could be recognised.');
         $PAGE->set_url('/local/examreview/classview.php', ['id' => $this->exam->cm->id]);
         $output = $PAGE->get_renderer('core');
         $data = (new \local_examreview\output\class_page($this->access()))->export_for_template($output);

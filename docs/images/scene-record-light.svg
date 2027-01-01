@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. Every step of a review is written down and linked to the one before. The exam office downloads the record of one student as PDF or CSV with a checksum. If somebody changes an entry in the database, the record says at which entry the chain is broken.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="140" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">1 every step</text>
+<rect x="22" y="66" width="176" height="28" fill="none" stroke="#8c959f" stroke-width="1.8"/>
+<text x="32" y="86" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">objected</text>
+<circle cx="222" cy="80" r="5" fill="#0f766e"/>
+<rect x="22" y="108" width="176" height="28" fill="none" stroke="#8c959f" stroke-width="1.8"/>
+<text x="32" y="128" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">decided</text>
+<path d="M222 82V120" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<circle cx="222" cy="122" r="5" fill="#0f766e"/>
+<rect x="22" y="150" width="176" height="28" fill="none" stroke="#8c959f" stroke-width="1.8"/>
+<text x="32" y="170" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">mark 0 -&gt; 2</text>
+<path d="M222 124V162" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<circle cx="222" cy="164" r="5" fill="#0f766e"/>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Written down with time</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">and person, and linked.</text>
+<path d="M303 147l-12-9v18z" fill="#59636e"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="322" y="4" width="150" height="24" fill="#ffffff"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">2 one student</text>
+<text x="328" y="92" font-size="15" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">record.pdf</text>
+<text x="328" y="122" font-size="15" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">record.csv</text>
+<text x="328" y="152" font-size="15" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">sha-256  9f2c ... 71ab</text>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The office downloads it</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">in one click.</text>
+<path d="M609 147l-12-9v18z" fill="#59636e"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="628" y="4" width="191" height="24" fill="#ffffff"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">3 changed by hand</text>
+<rect x="634" y="66" width="176" height="28" fill="none" stroke="#8c959f" stroke-width="1.8"/>
+<text x="644" y="86" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">objected</text>
+<circle cx="834" cy="80" r="5" fill="#0f766e"/>
+<rect x="634" y="108" width="176" height="28" fill="none" stroke="#8c959f" stroke-width="1.8"/>
+<text x="644" y="128" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">decided</text>
+<path d="M834 82V120" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<circle cx="834" cy="122" r="5" fill="#0f766e"/>
+<rect x="634" y="150" width="176" height="28" fill="none" stroke="#b42318" stroke-width="1.8"/>
+<text x="644" y="170" font-size="15" font-weight="400" fill="#b42318" text-anchor="start" xml:space="preserve">mark 0 -&gt; 2</text>
+<path d="M834 124V162" fill="none" stroke="#b42318" stroke-width="2.4" stroke-dasharray="5 4"/>
+<circle cx="834" cy="164" r="5" fill="#b42318"/>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The record says where the</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">chain is broken.</text>
+</g>
+</svg>

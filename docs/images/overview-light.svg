@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 254" role="img" aria-labelledby="t">
+<title id="t">After an exam with a faulty question. Without the plugin, the attempt is open at any time, eleven students write e-mails, marks are changed one by one and the reasons lie in many inboxes. With the plugin, students look at the exam between two dates, the eleven objections are in one list, the question is corrected once and the reasons are in one record.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="436" height="232" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="88" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">without</text>
+<text x="24" y="74" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">open attempt, any time</text>
+<text x="416" y="74" font-size="16" font-weight="700" fill="#1f2328" text-anchor="end" xml:space="preserve"></text>
+<text x="24" y="106" font-size="16" font-weight="400" fill="#b42318" text-anchor="start" xml:space="preserve">e-mail   &quot;my mark?&quot;</text>
+<text x="416" y="106" font-size="16" font-weight="700" fill="#b42318" text-anchor="end" xml:space="preserve">11 x</text>
+<text x="24" y="138" font-size="16" font-weight="400" fill="#b42318" text-anchor="start" xml:space="preserve">marks    by hand</text>
+<text x="416" y="138" font-size="16" font-weight="700" fill="#b42318" text-anchor="end" xml:space="preserve">11 x</text>
+<text x="24" y="170" font-size="16" font-weight="400" fill="#b42318" text-anchor="start" xml:space="preserve">reasons  in many inboxes</text>
+<text x="416" y="170" font-size="16" font-weight="700" fill="#b42318" text-anchor="end" xml:space="preserve"></text>
+<text x="24" y="224" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Nobody has the whole picture.</text>
+<rect x="462" y="16" width="436" height="232" fill="none" stroke="#0f766e" stroke-width="1.6"/>
+<rect x="476" y="4" width="181" height="24" fill="#ffffff"/>
+<text x="484" y="22" font-size="17" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">with exam review</text>
+<text x="484" y="74" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">look at the exam</text>
+<text x="876" y="74" font-size="16" font-weight="400" fill="#1f2328" text-anchor="end" xml:space="preserve">1 to 14 March</text>
+<text x="484" y="106" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">objections</text>
+<text x="876" y="106" font-size="16" font-weight="700" fill="#0f766e" text-anchor="end" xml:space="preserve">11, one list</text>
+<text x="484" y="138" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">question corrected</text>
+<text x="876" y="138" font-size="16" font-weight="700" fill="#0f766e" text-anchor="end" xml:space="preserve">once</text>
+<text x="484" y="170" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">reasons</text>
+<text x="876" y="170" font-size="16" font-weight="700" fill="#0f766e" text-anchor="end" xml:space="preserve">in one record</text>
+<text x="484" y="224" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Each student sees the decision, and why.</text>
+</g>
+</svg>

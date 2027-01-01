@@ -164,6 +164,7 @@ final class correction_service {
         $before = $data->kind === 'points' ? self::get_attempts_with_points($access, $entryid) : [];
         $items = [];
         foreach ($rows as $row) {
+            // A zero below means no change: only marks that go up are taken over, so nobody can lose anything here.
             $after = match ($data->kind) {
                 'full' => $row->maxmark,
                 'answers' => in_array(sha1($row->answer), $data->answers, true) ? $row->maxmark : 0.0,
@@ -177,6 +178,7 @@ final class correction_service {
         $plan = self::compare_grades($access, $items);
         $plan->items = $items;
         $plan->all = count($rows);
+        // What was confirmed has to be what is carried out. If a mark changes after the preview, the key no longer fits.
         $plan->key = sha1(json_encode([$data, array_map(fn($row) => [$row->id, $row->mark, $row->markafter], $items)]));
         return $plan;
     }
@@ -209,6 +211,7 @@ final class correction_service {
     private static function compare_grades(access $access, array $items): \stdClass {
         global $CFG, $DB;
         require_once($CFG->libdir . '/gradelib.php');
+        // Every attempt counts, not only the corrected ones: the grade may be the best or the average of several.
         $more = [];
         foreach ($items as $item) {
             $more[$item->attemptid] = ($more[$item->attemptid] ?? 0.0) + $item->markafter - (float) $item->mark;
@@ -263,7 +266,7 @@ final class correction_service {
     public static function start(access $access, int $entryid, \stdClass $data, string $key): int {
         self::require_right($access);
         $data = self::check($data);
-        $started = util::locked('correct' . $access->quiz->id, function () use ($access, $entryid, $data, $key) {
+        $started = util::locked('quiz' . $access->quiz->id, function () use ($access, $entryid, $data, $key) {
             global $DB, $USER;
             self::require_open($access);
             $reviewid = $access->get_review()->get_id();
@@ -297,7 +300,8 @@ final class correction_service {
      * @param access $access the quiz and its review
      */
     private static function require_open(access $access): void {
-        $review = $access->get_review();
+        // Read again under the lock: somebody may have sealed the review since this page was loaded.
+        $review = review_repository::from_id($access->get_review()->get_id());
         if (!$review->is_formal() || !$review->is_published() || $review->is_final()) {
             throw new \moodle_exception('error_correctstate', 'local_examreview');
         }
@@ -327,6 +331,7 @@ final class correction_service {
                 'correctionid' => $id, 'attemptid' => $item->attemptid, 'userid' => $item->userid, 'slot' => $item->slot,
                 'markbefore' => $item->mark, 'markafter' => $item->markafter, 'state' => 'planned', 'timemodified' => $now,
             ], $plan->items));
+            // Queued in the same transaction. A correction without a task would say "Running" for ever.
             self::queue($access, $id, (int) $USER->id);
             return $id;
         });
@@ -356,7 +361,7 @@ final class correction_service {
      */
     public static function undo(access $access, int $id): void {
         self::require_right($access);
-        util::locked('correct' . $access->quiz->id, function () use ($access, $id) {
+        util::locked('quiz' . $access->quiz->id, function () use ($access, $id) {
             global $DB, $USER;
             self::require_open($access);
             $find = ['id' => $id, 'reviewid' => $access->get_review()->get_id()];
@@ -396,6 +401,7 @@ final class correction_service {
         $waiting = $correction->state === 'running' ? 'planned' : 'applied';
         $find = ['correctionid' => $id, 'state' => $waiting];
         $items = $DB->get_records('local_examreview_correctionitem', $find, 'id', '*', 0, self::PORTION);
+        // Each mark is a step of its own. After a crash the next run finds exactly those that still wait.
         foreach ($items as $item) {
             util::locked('attempt' . $item->attemptid, fn() => self::write($access, $correction, (int) $item->id, $waiting));
         }

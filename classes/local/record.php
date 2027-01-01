@@ -43,6 +43,7 @@ final class record {
     public static function add(review $review, string $action, array $data = []): void {
         util::locked('log' . $review->get_id(), function () use ($review, $action, $data) {
             global $DB, $USER;
+            // Two rows with the same row before them would look like a manipulation. The lock keeps writers in a queue.
             $last = $DB->get_records('local_examreview_log', ['reviewid' => $review->get_id()], 'id DESC', 'id, hash', 0, 1);
             $row = (object) [
                 'reviewid' => $review->get_id(),
@@ -115,6 +116,7 @@ final class record {
             $result->rows++;
             $erased = (string) $row->userid === '0' || (string) $row->relateduserid === '0';
             $result->erased += $erased ? 1 : 0;
+            // The hash of an erased person no longer fits its row. The link to the row before is still checked.
             $good = $row->previoushash === $previous && ($erased || $row->hash === self::hash($row));
             if (!$good && $result->ok) {
                 $result->ok = false;

@@ -64,8 +64,11 @@ final class case_service {
     /** @var string[] Reasons for an objection to the whole exam. */
     public const REASONS_WHOLE = ['total', 'conduct', 'other'];
 
-    /** @var int Most drafts of one person in a minute. */
-    private const DRAFTS = 40;
+    /** @var int Most drafts of one person in ten minutes. */
+    private const DRAFTS = 400;
+
+    /** @var int How often one person can send or take back in ten minutes. Each time stays in the record. */
+    private const SENT = 120;
 
     /**
      * Reasons somebody can choose.
@@ -116,17 +119,10 @@ final class case_service {
         string $text,
         int $revision
     ): int {
-        global $USER;
         $attempt = self::require_attempt($access, $attemptid, $slot);
         $reason = in_array($reason, self::get_reasons($slot)) ? $reason : '';
         $text = util::clean_text($text, false);
-        $cache = \core_cache\cache::make('local_examreview', 'counters');
-        $key = 'draft' . $USER->id . 'm' . intdiv(util::now(), MINSECS);
-        $count = (int) $cache->get($key);
-        if ($count >= self::DRAFTS) {
-            throw new \moodle_exception('error_busy', 'local_examreview');
-        }
-        $cache->set($key, $count + 1);
+        util::limit('draft', self::DRAFTS);
         return util::locked('attempt' . $attemptid, function () use ($access, $attempt, $slot, $reason, $text, $revision) {
             $case = self::get_for_attempt($access->get_review(), $attempt->get_attemptid())[$slot] ?? null;
             self::require_writable($case);
@@ -159,6 +155,7 @@ final class case_service {
             throw new \moodle_exception('error_reason', 'local_examreview');
         }
         $text = util::clean_text($text);
+        util::limit('send', self::SENT);
         $review = $access->get_review();
         $sent = false;
         $work = function () use ($access, $review, $attempt, $slot, $reason, $text, &$sent) {
@@ -196,6 +193,7 @@ final class case_service {
      */
     public static function withdraw(access $access, int $attemptid, int $slot): void {
         self::require_own($access, $attemptid);
+        util::limit('send', self::SENT);
         $case = util::locked('attempt' . $attemptid, function () use ($access, $attemptid, $slot) {
             global $DB;
             $case = self::get_for_attempt($access->get_review(), $attemptid)[$slot] ?? null;

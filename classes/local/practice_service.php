@@ -207,6 +207,7 @@ final class practice_service {
             $usage->add_question(\question_bank::load_question($answer->get_question_id()), $answer->get_max_mark());
             $usage->start_question(self::SLOT, $answer->get_variant(), util::now());
             \question_engine::save_questions_usage_by_activity($usage);
+            // Only the last try is kept. Older ones would fill the question tables of the site.
             if ($old) {
                 \question_engine::delete_questions_usage_by_activity((int) $old);
             }

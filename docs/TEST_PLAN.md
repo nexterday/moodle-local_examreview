@@ -21,6 +21,44 @@ vendor/bin/phpunit --testsuite local_examreview_testsuite
 
 A single test: `vendor/bin/phpunit --filter test_mark_survives_regrade local/examreview/tests/proof_test.php`. From Moodle 5.1 on the plugin lies under `public/`. A pass is a line `OK` without skipped or risky tests.
 
+Browser tests need a site prepared for Behat:
+
+```bash
+php admin/tool/behat/cli/init.php
+vendor/bin/behat --config <behat data folder>/behatrun/behat/behat.yml --tags=@local_examreview
+```
+
+## Smoke test
+
+About 15 minutes, with one teacher and two students who have handed in an exam.
+
+- [ ] Site administration: the plugin is switched on, no message about missing texts or settings.
+- [ ] Teacher: "Exam review" is in the menu of the quiz. Choose "Open book of results", save.
+- [ ] "Ready to publish?" names the open review options of the quiz. Press "Close it".
+- [ ] Publish. Both students get a message after the next cron run.
+- [ ] Student 1: "Look at my exam" shows questions, marks and the time left.
+- [ ] Student 1: write an objection, wait for "Saved", reload. The text is still there.
+- [ ] Send the objection. A receipt number appears.
+- [ ] Student 2: sees nothing of student 1.
+- [ ] Teacher: "Objections" shows one. Uphold it with a higher mark and a reason.
+- [ ] The mark in the quiz and the grade in the gradebook have risen.
+- [ ] Student 1: "My objections" shows decision, reason and new mark.
+- [ ] Teacher: "Correct a question", show the effect, correct, take it back. The marks are the old ones again.
+- [ ] Manager: download the record as PDF and CSV. Each step above is in it.
+- [ ] The same exam page on a phone: nothing is wider than the screen.
+
+## Test data
+
+| What | Content | How |
+|:--|:--|:--|
+| Small exam | "Physics 101, final exam": true/false and short answer, 1 mark each | `create_exam()` in `tests/generator/lib.php`, used by all unit tests |
+| Attempts | One right and one wrong answer | `create_attempt()` |
+| Review | Preset "Open book of results", open now | `create_review()`, in Behat "the following "local_examreview > reviews" exist" |
+| Large exam | 120 questions, 500 students, several groups | `php local/examreview/tests/trial/seed_exam.php --help` |
+| Roles | Student, non-editing teacher, teacher, manager, manager of one category | Accounts of your own test site |
+
+The scripts in `tests/trial` refuse nothing on a production site. Use them on a test site only.
+
 ## Cases
 
 ### Base
@@ -124,6 +162,14 @@ A single test: `vendor/bin/phpunit --filter test_mark_survives_regrade local/exa
 - [ ] **TP-76 Privacy.** Export and delete a student and a teacher under "Data requests". Expected: no export has the name of another person or a decision before its release; after the deletion of the teacher the decision stays without the name. Automatic: `provider_test`.
 - [ ] **TP-77 Regrade afterwards.** Decide an objection with a new mark, then regrade the quiz. Expected: the decided mark stays. Automatic: `record_test`.
 
+### Found in the last review of the code
+
+- [ ] **TP-84 Changed after sending.** Send an objection, take it back, change the text without sending. As a manager, download the record. Expected: the new text is not in it. Automatic: `record_test`.
+- [ ] **TP-85 Two markers.** Two teachers mark the same answer by hand, one after the other, and "anybody except the one who marked the answer" is switched on. Expected: both can only recommend, a third person decides. Automatic: `desk_test`.
+- [ ] **TP-86 Own dates still running.** The general dates are over, one student has a later end or a booked time. Expected: "Complete" is not offered until this time is over. Automatic: `desk_test`.
+- [ ] **TP-87 Reason of one person.** In a learning review, many take part, but only one person gives a reason for one question. Expected: this question shows no reasons. Automatic: `practice_test`.
+- [ ] **TP-88 Sending in a loop.** Send and take back the same objection more than 60 times in ten minutes. Expected: refused with a request to wait. Automatic: `case_test`.
+
 ### Full size
 
 The data comes from `tests/trial/seed_exam.php`, the comparison of the grades from `tests/trial/correct_exam.php`. Both explain their options with `--help` and are for test sites only.
@@ -134,3 +180,32 @@ The data comes from `tests/trial/seed_exam.php`, the comparison of the grades fr
 - [ ] **TP-81 Typed before the page was ready.** On a slow connection, paste a text into the objection before the scripts have loaded. Expected: it is saved without another key.
 - [ ] **TP-82 Emoji in an objection.** Send an objection with an emoji, Arabic and Chinese letters, then download the record. Expected: the PDF opens, letters its font does not have appear as their code, the CSV has all of them. Automatic: `record_test`.
 - [ ] **TP-83 Server away while writing.** Refuse, delay and answer with error 503 the requests of the page, then let them pass. Expected: the text stays, the page says that there is no connection, and says "Saved" once it is back. After a logout the text can be copied.
+
+#### Figures
+
+Moodle 5.3, PHP 8.4, PostgreSQL 17, in containers on a laptop with Apple chip; the last test version before 1.0.0, January 2027.
+
+| What | Result |
+|:--|:--|
+| 500 students, log in to sent objection | within 2 minutes, 500 receipts, no refused request |
+| One question of an exam with 120 questions | 0.12 s, the review page of the quiz 0.20 s |
+| Correction for 500 attempts, killed twice, taken back | all grades equal to the separate calculation |
+
+## Tracing a bug
+
+| Where | What it tells |
+|:--|:--|
+| Tab "Record" of the review | Who did what and when. Look here first |
+| Site administration > Server > Tasks > Ad hoc tasks | A correction or message that did not go out: `correct`, `notify`, `release` of `local_examreview` |
+| Debugging level "Developer" | Missing texts and faults of PHP on the page |
+| Console and network of the browser | `local_examreview_save_draft` is the request behind "Saved" |
+| Table `local_examreview_case` | State of an objection: draft, submitted, in work, recommended, decided, released, withdrawn |
+
+Common causes:
+
+- **A student sees "not yet" or "no longer".** Own dates, the dates of a group, a booked time or the code. The page names which one.
+- **No marks are shown.** The grade is hidden in the gradebook, or decisions wait for "Release".
+- **No message.** Cron does not run, or the person has switched this message off.
+- **"Complete" is missing.** Somebody has later dates, an objection is open, a correction runs, or you see only some groups.
+
+A report needs: versions of Moodle, PHP and the plugin, the role, the steps, the text of the message, and the time of the event. Leave out names and answers of students.

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. The teacher sees the effect first: 141 of 500 students would gain marks, nobody loses any. One click corrects all of them in the background. The correction can be taken back, and then every mark is as before.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="181" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">1 see the effect</text>
+<text x="22" y="76" font-size="15" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">141 gain marks</text>
+<path d="M96 96H256" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<path d="M22 96h69" fill="none" stroke="#0f766e" stroke-width="13" stroke-dasharray="15 3"/>
+<text x="22" y="126" font-size="15" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">0 lose marks</text>
+<path d="M24 146H256" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Nothing has changed yet.</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve"></text>
+<path d="M303 147l-12-9v18z" fill="#59636e"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="322" y="4" width="160" height="24" fill="#ffffff"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">2 correct once</text>
+<text x="328" y="76" font-size="15" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">marks</text>
+<path d="M492 96H562" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<path d="M328 96h159" fill="none" stroke="#0f766e" stroke-width="13" stroke-dasharray="15 3"/>
+<text x="328" y="126" font-size="15" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">messages</text>
+<path d="M456 146H562" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<path d="M328 146h123" fill="none" stroke="#1f2328" stroke-width="13" stroke-dasharray="15 3"/>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Runs in the background.</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Who gains gets a message.</text>
+<path d="M609 147l-12-9v18z" fill="#59636e"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="628" y="4" width="201" height="24" fill="#ffffff"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">3 change your mind</text>
+<text x="634" y="92" font-size="15" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">correction     taken back</text>
+<text x="634" y="122" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">marks          as before</text>
+<text x="634" y="152" font-size="15" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">record         both steps</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Later changes by hand</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">are left alone.</text>
+</g>
+</svg>

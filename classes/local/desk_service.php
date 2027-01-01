@@ -84,16 +84,37 @@ final class desk_service {
     /**
      * Whether the present person has marked the answer and must not decide.
      *
+     * Decisions and corrections of this plugin are marks by hand as well. They do not count, or nobody could decide again
+     * about a case that was opened once more.
+     *
      * @param access $access the quiz and its review
      * @param \stdClass $case the case
      * @return bool
      */
     private static function is_marker(access $access, \stdClass $case): bool {
-        global $USER;
+        global $DB, $USER;
         if ($access->get_review()->get_int('twoperson') !== self::NOT_MARKER || !$case->slot) {
             return false;
         }
-        return mark_writer::get_marker($access->get_attempt((int) $case->attemptid), (int) $case->slot) === (int) $USER->id;
+        $userid = (int) $USER->id;
+        $marks = mark_writer::get_marks_by($access->get_attempt((int) $case->attemptid), (int) $case->slot, $userid);
+        if (!$marks) {
+            return false;
+        }
+        $find = ['caseid' => $case->id, 'decidedby' => $userid, 'released' => 1];
+        $own = $DB->get_fieldset('local_examreview_decision', 'markafter', $find);
+        $items = $DB->get_records_sql(
+            'SELECT i.id, i.markbefore, i.markafter
+               FROM {local_examreview_correctionitem} i
+               JOIN {local_examreview_correction} c ON c.id = i.correctionid
+              WHERE i.attemptid = ? AND i.slot = ? AND c.usercreated = ?',
+            [$case->attemptid, $case->slot, $userid]
+        );
+        foreach ($items as $item) {
+            array_push($own, $item->markbefore, $item->markafter);
+        }
+        $known = fn(float $mark): bool => (bool) array_filter($own, fn($one) => abs((float) $one - $mark) <= mark_writer::TINY);
+        return (bool) array_filter($marks, fn($mark) => !$known($mark));
     }
 
     /**
@@ -214,6 +235,7 @@ final class desk_service {
             ? ['decidedby' => (int) $USER->id, 'timedecided' => $now]
             : ['recommendedby' => (int) $USER->id, 'timerecommended' => $now]));
         $changed = util::transaction(function () use ($DB, $access, $case, $row, $last, $deciding, $now) {
+            // A recommendation is a decision without a time. Deciding completes the same row, so both names stay together.
             $open = $DB->get_field('local_examreview_decision', 'id', ['caseid' => $case->id, 'timedecided' => 0]);
             if ($open) {
                 $DB->update_record('local_examreview_decision', (object) ((array) $row + ['id' => $open]));
@@ -382,6 +404,7 @@ final class desk_service {
                 }
                 $case = case_list::get_one($access, $caseid);
                 util::transaction(function () use ($DB, $case) {
+                    // Without its time the decision is a recommendation again, and somebody has to look at the new mark.
                     $DB->set_field('local_examreview_decision', 'timedecided', 0, ['id' => self::get_last($case)->id]);
                     $DB->update_record('local_examreview_case', (object) [
                         'id' => $case->id, 'state' => case_service::INWORK, 'timedecided' => 0, 'timemodified' => util::now(),
@@ -413,15 +436,19 @@ final class desk_service {
         $access->require('decide');
         $case = case_list::get_one($access, $caseid);
         util::locked('attempt' . $case->attemptid, function () use ($access, $caseid) {
-            global $DB;
-            $case = case_list::get_one($access, $caseid);
-            if (!in_array($case->state, case_list::DONE) || $access->get_review()->is_final()) {
-                throw new \moodle_exception('error_casechanged', 'local_examreview');
-            }
-            $DB->update_record('local_examreview_case', (object) [
-                'id' => $case->id, 'state' => case_service::INWORK, 'timedecided' => 0, 'timemodified' => util::now(),
-                'revision' => $case->revision + 1, 'lockuntil' => 0,
-            ]);
+            // The same lock as in finish(), so that no case is opened while the review is being sealed.
+            util::locked('quiz' . $access->quiz->id, function () use ($access, $caseid) {
+                global $DB;
+                $case = case_list::get_one($access, $caseid);
+                $final = review_repository::from_id($access->get_review()->get_id())->is_final();
+                if (!in_array($case->state, case_list::DONE) || $final) {
+                    throw new \moodle_exception('error_casechanged', 'local_examreview');
+                }
+                $DB->update_record('local_examreview_case', (object) [
+                    'id' => $case->id, 'state' => case_service::INWORK, 'timedecided' => 0, 'timemodified' => util::now(),
+                    'revision' => $case->revision + 1, 'lockuntil' => 0,
+                ]);
+            });
         });
         self::note($access, $case, 'reopened');
     }
@@ -444,6 +471,7 @@ final class desk_service {
         $now = util::now();
         $last = self::get_last($case);
         util::transaction(function () use ($DB, $USER, $correction, $item, $case, $full, $now, $last) {
+            // The correction answers the objection, so a recommendation that still waits has lost its purpose.
             $DB->delete_records('local_examreview_decision', ['caseid' => $case->id, 'timedecided' => 0]);
             $DB->insert_record('local_examreview_decision', (object) [
                 'caseid' => $case->id, 'outcome' => $full ? 'uphold' : 'part', 'markbefore' => $item->markbefore,
@@ -489,15 +517,55 @@ final class desk_service {
      */
     public static function finish(access $access): void {
         $access->require('manage');
+        if ($access->get_groups() !== null) {
+            // Sealing concerns everybody, also people this person cannot see.
+            throw new \moodle_exception('error_finish', 'local_examreview');
+        }
         util::locked('quiz' . $access->quiz->id, function () use ($access) {
             global $USER;
             $review = review_repository::from_id($access->get_review()->get_id());
-            if ($review->get_state() !== review::DECIDING || self::count_unsettled($review) || self::is_correcting($review)) {
+            if (!self::is_over($review) || self::count_unsettled($review) || self::is_correcting($review)) {
                 throw new \moodle_exception('error_finish', 'local_examreview');
             }
             review_repository::set($review, ['state' => review::FINAL, 'timefinal' => util::now(), 'finalby' => (int) $USER->id]);
         });
         record::add($access->get_review(), 'sealed');
+    }
+
+    /**
+     * Whether nobody can look or object any more, also not with own dates or a booked time.
+     *
+     * @param review $review the review
+     * @return bool
+     */
+    private static function is_over(review $review): bool {
+        global $DB;
+        $find = ['id' => $review->get_id(), 'now1' => util::now(), 'now2' => util::now()];
+        return $review->get_state() === review::DECIDING
+            && !$DB->record_exists_select(
+                'local_examreview_window',
+                'reviewid = :id AND (timeclose >= :now1 OR timeobject >= :now2)',
+                $find
+            )
+            && !$DB->record_exists_sql(
+                'SELECT 1
+                   FROM {local_examreview_booking} b
+                   JOIN {local_examreview_slot} s ON s.id = b.slotid
+                  WHERE b.reviewid = ? AND s.timeend >= ?',
+                [$review->get_id(), util::now()]
+            );
+    }
+
+    /**
+     * Whether the present person can seal the review now.
+     *
+     * @param access $access the quiz and its review
+     * @return bool
+     */
+    public static function can_finish(access $access): bool {
+        $review = $access->get_review();
+        return $access->can('manage') && $access->get_groups() === null && self::is_over($review)
+            && !self::count_unsettled($review) && !self::is_correcting($review);
     }
 
     /**

@@ -75,6 +75,7 @@ final class restorer {
             return;
         }
         $this->rows = $rows;
+        // A file without a record is not complete. Then only the settings are taken over, as a draft.
         $people = $this->load_attempts() && !empty($rows['log']);
         util::transaction(function () use ($DB, $rows, $people) {
             $this->reviewid = (int) $DB->insert_record('local_examreview', $this->get_review(reset($rows['review']), $people));

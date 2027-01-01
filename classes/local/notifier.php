@@ -69,6 +69,7 @@ final class notifier {
             return;
         }
         $review = new review($record);
+        // The task may run long after the click. What counts is the state of the review now.
         $expected = $job->kind === 'withdrawn' ? !$review->is_published() : $review->is_published();
         if (!$expected) {
             // Published and withdrawn again before the task ran.
@@ -139,6 +140,10 @@ final class notifier {
         $allowed = $user && !$user->deleted && !$user->suspended && $access->is_active($userid)
             && has_capability('local/examreview:review', $access->context(), $user, false);
         if (!$allowed) {
+            return;
+        }
+        if (in_array($kind, ['corrected', 'uncorrected']) && $access->is_grade_hidden($userid)) {
+            // While the grade is hidden, even "this concerns your marks" says too much.
             return;
         }
         self::as_reader($user, $access, function () use ($access, $user, $userid, $kind, $data) {

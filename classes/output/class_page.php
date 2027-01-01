@@ -68,7 +68,8 @@ final class class_page implements \core\output\renderable, \core\output\templata
         }
         return [
             'cmid' => (int) $this->access->cm->id, 'sesskey' => sesskey(), 'error' => $this->error,
-            'people' => $view->people, 'hint' => $view->enough ? '' : get_string('class_few', 'local_examreview', $view),
+            'people' => $view->people,
+            'hint' => $view->enough && $view->complete ? '' : get_string('class_few', 'local_examreview', $view),
             'rows' => $rows, 'canrepeat' => (bool) array_filter(array_column($rows, 'repeat')),
         ];
     }

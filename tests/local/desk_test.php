@@ -333,7 +333,15 @@ final class desk_test extends \advanced_testcase {
         $case = case_list::get_one($this->access(), (int) $this->case->id);
         $this->assertSame('recommend', desk_service::get_step($this->access(), $case));
         $this->setUser($this->teachers[1]);
+        $this->mark_by_hand((int) $this->students[0]->id, 0.5);
+        $case = case_list::get_one($this->access(), (int) $this->case->id);
+        $this->assertSame('recommend', desk_service::get_step($this->access(), $case), 'The second marker counts too.');
+        $third = $this->getDataGenerator()->create_and_enrol($this->exam->course, 'editingteacher');
+        $this->setUser($third);
         $this->assertSame('release', $this->decide('uphold', 1.0));
+        desk_service::reopen($this->access(), (int) $this->case->id);
+        $case = case_list::get_one($this->access(), (int) $this->case->id);
+        $this->assertSame('decide', desk_service::get_step($this->access(), $case), 'An own decision is no marking.');
     }
 
     /**
@@ -502,6 +510,7 @@ final class desk_test extends \advanced_testcase {
      * The review can be completed only when nothing is left, and is closed then.
      */
     public function test_finish(): void {
+        global $DB;
         $clock = $this->mock_clock_with_frozen();
         $this->prepare([], 2);
         $cases = array_keys(case_list::get($this->access(), case_list::OPEN));
@@ -509,7 +518,19 @@ final class desk_test extends \advanced_testcase {
         $clock->bump(WEEKSECS * 2);
         $this->assert_refused('error_finish', fn() => desk_service::finish($this->access()));
         $this->decide('reject', null, [], $cases[1]);
+        $this->assertTrue(desk_service::can_finish($this->access()));
+        $old = $this->access();
+        $window = $DB->insert_record('local_examreview_window', (object) [
+            'reviewid' => $old->get_review()->get_id(), 'userid' => $this->students[0]->id, 'groupid' => null,
+            'timeopen' => 0, 'timeclose' => $clock->time() + DAYSECS, 'timeobject' => 0, 'maxminutes' => 0, 'reason' => '',
+            'usercreated' => 2, 'timecreated' => 0, 'timemodified' => 0,
+        ]);
+        $this->assertFalse(desk_service::can_finish($this->access()));
+        $this->assert_refused('error_finish', fn() => desk_service::finish($this->access()));
+        $DB->delete_records('local_examreview_window', ['id' => $window]);
         desk_service::finish($this->access());
+        // A page that was loaded before the review was sealed.
+        $this->assert_refused('error_casechanged', fn() => desk_service::reopen($old, $cases[1]));
         $this->assertTrue($this->access()->get_review()->is_final());
         $this->assert_refused('error_casechanged', fn() => desk_service::reopen($this->access(), $cases[1]));
     }
