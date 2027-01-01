@@ -173,6 +173,26 @@ function local_examreview_extend_navigation_course(navigation_node $navigation, 
 }
 
 /**
+ * Adds the overview for the exam office to the navigation of a course category.
+ *
+ * @param navigation_node $navigation the navigation
+ * @param context_coursecat $context the category
+ */
+function local_examreview_extend_navigation_category_settings(navigation_node $navigation, context_coursecat $context) {
+    if (!access::is_enabled() || !has_capability('local/examreview:overview', $context)) {
+        return;
+    }
+    $navigation->add(
+        get_string('office', 'local_examreview'),
+        new moodle_url('/local/examreview/office.php', ['categoryid' => $context->instanceid]),
+        navigation_node::TYPE_SETTING,
+        null,
+        'local_examreview',
+        new pix_icon('i/report', '')
+    );
+}
+
+/**
  * Whether the form of an activity gets the part of this plugin.
  *
  * @param string $modname name of the activity

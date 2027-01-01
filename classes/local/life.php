@@ -37,6 +37,9 @@ final class life {
         'case', 'correction', 'booking', 'slot', 'window', 'visit', 'reply', 'practice', 'question', 'log',
     ];
 
+    /** @var string[] Tables that hold nothing but what people have done. */
+    private const PERSON_TABLES = ['correction', 'booking', 'visit', 'practice', 'question', 'log'];
+
     /**
      * Deletes a review with everything that belongs to it.
      *
@@ -46,13 +49,7 @@ final class life {
         global $DB;
         self::delete_usages('reviewid = ?', [$reviewid]);
         util::transaction(function () use ($DB, $reviewid) {
-            foreach (self::CASE_TABLES as $table) {
-                $DB->delete_records_select(
-                    'local_examreview_' . $table,
-                    'caseid IN (SELECT id FROM {local_examreview_case} WHERE reviewid = ?)',
-                    [$reviewid]
-                );
-            }
+            self::delete_cases('reviewid = ?', [$reviewid]);
             $DB->delete_records_select(
                 'local_examreview_correctionitem',
                 'correctionid IN (SELECT id FROM {local_examreview_correction} WHERE reviewid = ?)',
@@ -63,6 +60,82 @@ final class life {
             }
             $DB->delete_records('local_examreview', ['id' => $reviewid]);
         });
+    }
+
+    /**
+     * Takes a review back to a draft without any data of a person. The settings stay, the dates move along.
+     *
+     * @param review $review the review
+     * @param int $shift seconds the dates of the course have moved
+     */
+    public static function reset_review(review $review, int $shift = 0): void {
+        global $DB;
+        $id = $review->get_id();
+        self::delete_usages('reviewid = ?', [$id]);
+        util::transaction(function () use ($DB, $id, $review, $shift) {
+            self::delete_cases('reviewid = ?', [$id]);
+            $DB->delete_records_select(
+                'local_examreview_correctionitem',
+                'correctionid IN (SELECT id FROM {local_examreview_correction} WHERE reviewid = ?)',
+                [$id]
+            );
+            foreach (self::PERSON_TABLES as $table) {
+                $DB->delete_records('local_examreview_' . $table, ['reviewid' => $id]);
+            }
+            $DB->delete_records_select('local_examreview_window', 'reviewid = ? AND userid IS NOT NULL', [$id]);
+            $values = [
+                'state' => review::DRAFT, 'timepublished' => 0, 'timefinal' => 0, 'finalby' => null, 'publishedby' => null,
+                'remindersent' => 0, 'timedelete' => 0, 'dooralert' => 0,
+            ];
+            foreach (['timeopen', 'timeclose', 'timeobject'] as $name) {
+                $values[$name] = $review->get_int($name) ? $review->get_int($name) + $shift : 0;
+            }
+            review_repository::set($review, $values);
+        });
+        record::add($review, 'reset');
+    }
+
+    /**
+     * Deletes cases with their texts and decisions.
+     *
+     * @param string $where condition on the table local_examreview_case
+     * @param array $params its values
+     */
+    public static function delete_cases(string $where, array $params): void {
+        global $DB;
+        foreach (self::CASE_TABLES as $table) {
+            $DB->delete_records_select(
+                'local_examreview_' . $table,
+                "caseid IN (SELECT id FROM {local_examreview_case} WHERE $where)",
+                $params
+            );
+        }
+        $DB->delete_records_select('local_examreview_case', $where, $params);
+    }
+
+    /**
+     * Deletes what belongs to an attempt that no longer exists. The steps in the record stay.
+     *
+     * @param review $review the review
+     * @param int $attemptid number of the attempt
+     */
+    public static function delete_attempt(review $review, int $attemptid): void {
+        global $DB;
+        $find = ['reviewid' => $review->get_id(), 'attemptid' => $attemptid];
+        $where = 'reviewid = ? AND attemptid = ?';
+        $tables = ['case', 'visit', 'practice', 'question'];
+        if (!array_filter($tables, fn($table) => $DB->record_exists('local_examreview_' . $table, $find))) {
+            return;
+        }
+        $cases = $DB->count_records('local_examreview_case', $find);
+        self::delete_usages($where, array_values($find));
+        util::transaction(function () use ($DB, $where, $find) {
+            self::delete_cases($where, array_values($find));
+            foreach (['visit', 'practice', 'question'] as $table) {
+                $DB->delete_records('local_examreview_' . $table, $find);
+            }
+        });
+        record::add($review, 'attemptdeleted', ['attemptid' => $attemptid, 'detail' => $cases ? "cases: $cases" : null]);
     }
 
     /**

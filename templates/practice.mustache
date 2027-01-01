@@ -151,7 +151,7 @@
             </fieldset>
             <label for="examreview-notefield">{{#str}}practice_note, local_examreview{{/str}}</label>
             <textarea class="form-control" id="examreview-notefield" name="note" rows="3" maxlength="{{max}}">{{text}}</textarea>
-            <div class="examreview-muted">{{#str}}practice_private, local_examreview{{/str}}</div>
+            <div class="examreview-muted">{{#str}}practice_private, local_examreview{{/str}}{{#retention}} {{#str}}practice_retention, local_examreview, {{retention}}{{/str}}{{/retention}}</div>
             <div class="examreview-actions examreview-keep"><button type="submit" class="btn btn-sm btn-outline-secondary">{{#str}}savechanges, core{{/str}}</button></div>
         </form>
         {{/note}}
