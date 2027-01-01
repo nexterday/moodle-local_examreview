@@ -123,3 +123,14 @@ A single test: `vendor/bin/phpunit --filter test_mark_survives_regrade local/exa
 - [ ] **TP-75 Edited backup.** Change states, kinds and person numbers in `module.xml` before the restore. Expected: unknown values become defaults, rows that do not fit are left out, no error. Automatic: `restore_test`.
 - [ ] **TP-76 Privacy.** Export and delete a student and a teacher under "Data requests". Expected: no export has the name of another person or a decision before its release; after the deletion of the teacher the decision stays without the name. Automatic: `provider_test`.
 - [ ] **TP-77 Regrade afterwards.** Decide an objection with a new mark, then regrade the quiz. Expected: the decided mark stays. Automatic: `record_test`.
+
+### Full size
+
+The data comes from `tests/trial/seed_exam.php`, the comparison of the grades from `tests/trial/correct_exam.php`. Both explain their options with `--help` and are for test sites only.
+
+- [ ] **TP-78 Rush.** 500 students log in, open the exam, look at three questions, write an objection and send it, all within two minutes. Expected: 500 receipts with 500 different numbers, no refused request, an unbroken record.
+- [ ] **TP-79 Long exam.** Compare question 1 and question 120, and the list of objections with 400 and with 1,400 entries. Expected: the same number of database reads each time, and a page at most 1.5 times as slow as the review page of the quiz.
+- [ ] **TP-80 Killed correction.** Correct a question for 500 attempts and kill the task twice; take it back and kill it again; let two cron processes work at once. Expected: afterwards the attempt, the quiz grade and the gradebook of every student match the calculation outside of Moodle.
+- [ ] **TP-81 Typed before the page was ready.** On a slow connection, paste a text into the objection before the scripts have loaded. Expected: it is saved without another key.
+- [ ] **TP-82 Emoji in an objection.** Send an objection with an emoji, Arabic and Chinese letters, then download the record. Expected: the PDF opens, letters its font does not have appear as their code, the CSV has all of them. Automatic: `record_test`.
+- [ ] **TP-83 Server away while writing.** Refuse, delay and answer with error 503 the requests of the page, then let them pass. Expected: the text stays, the page says that there is no connection, and says "Saved" once it is back. After a logout the text can be copied.

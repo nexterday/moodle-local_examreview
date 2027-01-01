@@ -107,7 +107,7 @@ const updateChange = (form) => {
  */
 const startForm = (form) => {
     const field = form.elements.mark;
-    const full = form.querySelector('[data-region="examreview-mark"]')?.dataset.highest;
+    const full = form.querySelector('[data-region="examreview-mark"]')?.dataset.full;
     let sending = false;
     let changed = false;
     form.addEventListener('input', () => {

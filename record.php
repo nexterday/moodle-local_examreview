@@ -28,6 +28,7 @@ require_once(__DIR__ . '/../../config.php');
 use local_examreview\local\page;
 use local_examreview\local\record;
 use local_examreview\local\record_export;
+use local_examreview\local\util;
 use local_examreview\output\staff_header;
 
 $id = required_param('id', PARAM_INT);
@@ -51,7 +52,8 @@ if (in_array($format, ['csv', 'pdf'])) {
         'relateduserid' => $person ?: null, 'other' => ['format' => $format],
     ])->trigger();
     $content = $format === 'csv' ? $export->to_csv() : $export->to_pdf();
-    $name = clean_filename(get_string('record_file', 'local_examreview', format_string($access->quiz->name)) . ".$format");
+    $quizname = util::name($access->quiz->name, $access->context());
+    $name = clean_filename(get_string('record_file', 'local_examreview', $quizname) . ".$format");
     send_file($content, $name, 0, 0, true, true, $format === 'csv' ? 'text/csv' : 'application/pdf');
 }
 

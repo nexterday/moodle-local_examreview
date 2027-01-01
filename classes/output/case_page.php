@@ -200,6 +200,8 @@ final class case_page implements \core\output\renderable, \core\output\templatab
             'before' => $present === null ? '' : util::plain_mark($present),
             'beforetext' => util::mark($present === null ? null : (float) $present, $this->decimals),
             'lowest' => util::plain_mark($lowest), 'highest' => util::plain_mark($highest),
+            // With certainty the highest mark is above the one that counts as full.
+            'full' => util::plain_mark((float) $this->view->attempt->get_question_attempt($slot)->get_max_mark()),
             'range' => get_string('mark_range', 'local_examreview', (object) [
                 'min' => util::mark($lowest, 5), 'max' => util::mark($highest, 5),
             ]),
