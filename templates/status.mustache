@@ -50,6 +50,15 @@
         </dl>
         {{/hasfacts}}
         {{#instructions}}<p>{{{instructions}}}</p>{{/instructions}}
+        {{#code}}
+        <form method="post" action="{{action}}" class="examreview-code">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <label for="examreview-code">{{#str}}code_label, local_examreview{{/str}}</label>
+            <input type="text" id="examreview-code" name="code" class="form-control" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+            <button type="submit" class="btn btn-primary">{{#str}}code_enter, local_examreview{{/str}}</button>
+        </form>
+        {{/code}}
+        {{#bookurl}}<a class="btn {{#bookfirst}}btn-primary{{/bookfirst}}{{^bookfirst}}btn-outline-secondary{{/bookfirst}}" href="{{bookurl}}">{{booktext}}</a>{{/bookurl}}
         <a class="btn btn-outline-secondary" href="{{backurl}}">{{#str}}backtocourse, local_examreview{{/str}}</a>
     </div>
 </div>

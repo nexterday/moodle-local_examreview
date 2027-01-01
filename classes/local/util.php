@@ -143,7 +143,11 @@ final class util {
      * @return string
      */
     public static function span(int $open, int $close): string {
-        $dates = (object) ['open' => self::plain_date($open), 'close' => self::plain_date($close)];
+        $sameday = $open && $close && userdate($open, '%Y%m%d') === userdate($close, '%Y%m%d');
+        $dates = (object) [
+            'open' => self::plain_date($open),
+            'close' => $sameday ? userdate($close, get_string('strftimetime', 'langconfig')) : self::plain_date($close),
+        ];
         return get_string('fromto', 'local_examreview', $dates) . self::zone();
     }
 

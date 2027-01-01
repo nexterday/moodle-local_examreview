@@ -26,6 +26,7 @@
 namespace local_examreview\form;
 
 use local_examreview\local\review;
+use local_examreview\local\room;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -59,6 +60,7 @@ class setup_form extends \moodleform {
         }
         $this->add_dates();
         $this->add_display();
+        $this->add_supervision();
         $this->add_objections();
         $this->add_action_buttons(false, get_string('save', 'local_examreview'));
     }
@@ -102,8 +104,32 @@ class setup_form extends \moodleform {
         foreach (array_merge(['showmarks'], self::SWITCHES) as $name) {
             $mform->hideIf($name, 'mode', 'eq', review::MODE_LEARNING);
         }
-        $mform->addElement('static', 'learningdisplay', '', get_string('learningdisplay', 'local_examreview'));
-        $mform->hideIf('learningdisplay', 'mode', 'eq', review::MODE_FORMAL);
+        if (in_array(review::MODE_LEARNING, review::MODES) && empty($this->_customdata['published'])) {
+            $mform->addElement('static', 'learningdisplay', '', get_string('learningdisplay', 'local_examreview'));
+            $mform->hideIf('learningdisplay', 'mode', 'eq', review::MODE_FORMAL);
+        }
+    }
+
+    /**
+     * Rules for a review in a room.
+     */
+    private function add_supervision(): void {
+        $mform = $this->_form;
+        $mform->addElement('header', 'roomhdr', get_string('set_room', 'local_examreview'));
+        $mform->setExpanded('roomhdr', !empty($this->_customdata['room']));
+        $mform->addElement('advcheckbox', 'usecode', '', get_string('usecode', 'local_examreview'));
+        $mform->addHelpButton('usecode', 'usecode', 'local_examreview');
+        $mform->addElement('advcheckbox', 'usebooking', '', get_string('usebooking', 'local_examreview'));
+        $mform->addHelpButton('usebooking', 'usebooking', 'local_examreview');
+        $mform->addElement('text', 'maxminutes', get_string('maxminutes', 'local_examreview'), ['size' => 5]);
+        $mform->setType('maxminutes', PARAM_INT);
+        $mform->addHelpButton('maxminutes', 'maxminutes', 'local_examreview');
+        $mform->addElement('textarea', 'networks', get_string('networks', 'local_examreview'), ['rows' => 2, 'cols' => 40]);
+        $mform->setType('networks', PARAM_RAW_TRIMMED);
+        $mform->addHelpButton('networks', 'networks', 'local_examreview');
+        foreach (['usecode', 'usebooking', 'maxminutes', 'networks'] as $name) {
+            $mform->hideIf($name, 'mode', 'eq', review::MODE_LEARNING);
+        }
     }
 
     /**
@@ -126,6 +152,14 @@ class setup_form extends \moodleform {
     public function validation($data, $files) {
         $errors = parent::validation($data, $files);
         $errors += self::check_dates($data);
+        if ((int) $data['maxminutes'] < 0 || (int) $data['maxminutes'] > DAYMINS) {
+            $errors['maxminutes'] = get_string('error_number', 'local_examreview', DAYMINS);
+        }
+        foreach (room::split_networks((string) $data['networks']) as $network) {
+            if (!room::is_network($network)) {
+                $errors['networks'] = get_string('error_network', 'local_examreview', s($network));
+            }
+        }
         if (\core_text::strlen((string) $data['instructions']) > \local_examreview\local\util::MAX_TEXT) {
             $errors['instructions'] = get_string('error_textlong', 'local_examreview', \local_examreview\local\util::MAX_TEXT);
         }

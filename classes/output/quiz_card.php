@@ -59,14 +59,16 @@ final class quiz_card implements \core\output\renderable, \core\output\templatab
         if (in_array($status->code, ['notpublished', 'notallowed', 'noattempt'])) {
             return [];
         }
-        $window = $this->access->get_window((int) $USER->id);
         return [
             'title' => $status->is_ok() ? get_string('card_open', 'local_examreview') : $status->get_title(),
             'text' => $status->is_ok()
-                ? get_string('exam_until', 'local_examreview', util::date($window->timeclose)) : $status->get_next(),
-            'url' => page::url($this->access, 'view')->out(false),
-            'button' => get_string($status->is_ok() ? 'card_look' : 'card_details', 'local_examreview'),
-            'primary' => $status->is_ok(),
+                ? get_string('exam_until', 'local_examreview', util::date($this->access->get_end((int) $USER->id)))
+                : $status->get_next(),
+            'url' => page::url($this->access, $status->code === 'notbooked' ? 'book' : 'view')->out(false),
+            'button' => get_string(match ($status->code) {
+                'ok' => 'card_look', 'notbooked' => 'book', 'code' => 'card_code', default => 'card_details',
+            }, 'local_examreview'),
+            'primary' => in_array($status->code, ['ok', 'notbooked', 'code']),
         ];
     }
 }

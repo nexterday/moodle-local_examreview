@@ -73,7 +73,32 @@ class remind extends \core\task\scheduled_task {
                     notifier::queue($review, 'ending', ['userid' => $userid]);
                 }
             }
+            $this->remind_bookings($review, $from, $until);
             review_repository::set($review, ['remindersent' => $until]);
+        }
+    }
+
+    /**
+     * Queues a message for those whose time in the room is near.
+     *
+     * @param review $review the review
+     * @param int $from end of the time the run before has covered
+     * @param int $until end of the time this run covers
+     */
+    private function remind_bookings(review $review, int $from, int $until): void {
+        global $DB;
+        if (!$review->is_on('usebooking')) {
+            return;
+        }
+        $people = $DB->get_fieldset_sql(
+            'SELECT b.userid
+               FROM {local_examreview_booking} b
+               JOIN {local_examreview_slot} s ON s.id = b.slotid
+              WHERE b.reviewid = ? AND s.timestart > ? AND s.timestart <= ?',
+            [$review->get_id(), $from, $until]
+        );
+        foreach ($people as $userid) {
+            notifier::queue($review, 'slotsoon', ['userid' => (int) $userid]);
         }
     }
 }

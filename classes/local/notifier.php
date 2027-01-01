@@ -202,9 +202,18 @@ final class notifier {
             return [];
         }
         $review = $access->get_review();
-        $lines = [];
+        $slot = $access->needs_booking($userid) ? slot_service::get_own($review, $userid) : null;
+        if ($slot) {
+            $lines = [get_string('msgline_slot', 'local_examreview', util::span((int) $slot->timestart, (int) $slot->timeend))];
+            $room = (string) $slot->room !== '' ? (string) $slot->room : (string) $review->record->place;
+            if ($room !== '') {
+                $lines[] = get_string('msgline_place', 'local_examreview', $room);
+            }
+            return array_merge($lines, array_filter([(string) $review->record->instructions]));
+        }
+        $lines = $access->needs_booking($userid) ? [get_string('msgline_book', 'local_examreview')] : [];
         if (!empty($data->old)) {
-            $lines = self::get_changes($review, $data->old);
+            $lines = array_merge(self::get_changes($review, $data->old), $lines);
         }
         $window = $access->get_window($userid);
         $lines[] = get_string('msgline_window', 'local_examreview', util::span($window->timeopen, $window->timeclose));

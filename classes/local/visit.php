@@ -38,22 +38,24 @@ final class visit {
      * @param access $access the quiz and its review
      * @param int $attemptid row of quiz_attempts
      * @param int $userid the student
-     * @param string $network name of the network, empty when none is asked for
      */
-    public static function note(access $access, int $attemptid, int $userid, string $network = ''): void {
+    public static function note(access $access, int $attemptid, int $userid): void {
         global $DB;
         $review = $access->get_review();
+        // The entry of the list that fits, never the address of the person.
+        $network = \core_text::substr((string) room::get_network($review), 0, 60);
+        $codetime = room::get_code_time($review);
         $now = util::now();
         $find = ['attemptid' => $attemptid, 'userid' => $userid];
         $row = $DB->get_record('local_examreview_visit', $find);
         if (!$row) {
-            $first = util::locked('visit' . $attemptid, function () use ($DB, $review, $find, $now, $network) {
+            $first = util::locked('visit' . $attemptid, function () use ($DB, $review, $find, $now, $network, $codetime) {
                 if ($DB->record_exists('local_examreview_visit', $find)) {
                     return false;
                 }
                 $DB->insert_record('local_examreview_visit', (object) ($find + [
                     'reviewid' => $review->get_id(), 'timefirst' => $now, 'timelast' => $now, 'seconds' => 0, 'views' => 1,
-                    'network' => $network, 'codetime' => 0,
+                    'network' => $network, 'codetime' => $codetime,
                 ]));
                 return true;
             });
@@ -65,7 +67,7 @@ final class visit {
         }
         $pause = $now - (int) $row->timelast;
         $DB->update_record('local_examreview_visit', (object) [
-            'id' => $row->id, 'timelast' => $now, 'views' => $row->views + 1, 'network' => $network,
+            'id' => $row->id, 'timelast' => $now, 'views' => $row->views + 1, 'network' => $network, 'codetime' => $codetime,
             'seconds' => $row->seconds + ($pause <= self::PAUSE ? $pause : 0),
         ]);
     }

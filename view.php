@@ -27,6 +27,8 @@ require_once(__DIR__ . '/../../config.php');
 
 use local_examreview\local\exam_view;
 use local_examreview\local\page;
+use local_examreview\local\room;
+use local_examreview\local\slot_service;
 use local_examreview\local\util;
 use local_examreview\local\visit;
 use local_examreview\output\exam_page;
@@ -57,6 +59,17 @@ if ($attemptid && !isset($attempts[$attemptid])) {
 $attempt = $attemptid ? $attempts[$attemptid] : (reset($attempts) ?: null);
 $status = $access->get_status($userid, $attempt);
 
+$code = optional_param('code', '', PARAM_RAW_TRIMMED);
+if ($status->code === 'code' && $code !== '' && data_submitted() && confirm_sesskey()) {
+    $url = page::url($access, 'view', $params);
+    try {
+        room::enter($access, $code);
+    } catch (moodle_exception $e) {
+        redirect($url, $e->getMessage(), null, \core\output\notification::NOTIFY_ERROR);
+    }
+    redirect($url);
+}
+
 if (!$status->is_ok()) {
     $data = [
         'title' => $status->get_title(), 'text' => $status->get_next(),
@@ -70,8 +83,23 @@ if (!$status->is_ok()) {
         if ((string) $access->review->record->place !== '') {
             $data['facts'][] = ['name' => get_string('place', 'local_examreview'), 'value' => $access->review->record->place];
         }
+        if ($slot = $access->needs_booking($userid) ? slot_service::get_own($access->review, $userid) : null) {
+            $data['facts'] = [
+                ['name' => get_string('slot_mine', 'local_examreview'),
+                    'value' => util::span((int) $slot->timestart, (int) $slot->timeend), ],
+                ['name' => get_string('place', 'local_examreview'), 'value' => $slot->room ?: $access->review->record->place],
+            ];
+        }
         $data['hasfacts'] = true;
         $data['instructions'] = util::text_html($access->review->record->instructions);
+    }
+    if (in_array($status->code, ['notbooked', 'slotearly', 'slotlate']) && slot_service::can_book($access, $userid)) {
+        $data['bookurl'] = page::url($access, 'book')->out(false);
+        $data['booktext'] = get_string($status->code === 'notbooked' ? 'book' : 'book_other', 'local_examreview');
+        $data['bookfirst'] = $status->code !== 'slotearly';
+    }
+    if ($status->code === 'code') {
+        $data['code'] = ['action' => page::url($access, 'view', $params)->out(false), 'sesskey' => sesskey()];
     }
     $data['backurl'] = (new moodle_url('/course/view.php', ['id' => $course->id]))->out(false);
     echo $OUTPUT->header();

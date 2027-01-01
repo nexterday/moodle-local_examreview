@@ -63,7 +63,6 @@ if ($action !== '' && confirm_sesskey() && $access->review && data_submitted()) 
 }
 
 $review = $access->review ?? review_repository::blank($access->quiz);
-$form = new setup_form($url, ['cmid' => $id, 'published' => $review->is_published()], 'post', '', ['class' => 'examreview-form']);
 $values = (array) $review->record;
 if (!$access->review) {
     // A suggestion to start from, so that nobody has to fill in ten lists of numbers: next workday, for one week.
@@ -74,6 +73,9 @@ if (!$access->review) {
 if ($preset !== '' && !$review->is_published()) {
     $values = review_repository::preset($preset) + $values;
 }
+$room = (bool) array_filter(array_intersect_key($values, array_flip(['usecode', 'usebooking', 'maxminutes', 'networks'])));
+$custom = ['cmid' => $id, 'published' => $review->is_published(), 'room' => $room];
+$form = new setup_form($url, $custom, 'post', '', ['class' => 'examreview-form']);
 $form->set_data(['id' => $id] + $values);
 if (!$review->is_final() && ($data = $form->get_data())) {
     $changes = array_diff_key((array) $data, array_flip(['id', 'revision', 'submitbutton']));

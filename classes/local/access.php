@@ -296,7 +296,8 @@ final class access {
         if (!$attempt) {
             return new status('noattempt');
         }
-        return $this->get_time_status($userid) ?? $this->get_attempt_status($attempt) ?? new status(status::OK);
+        return $this->get_time_status($userid) ?? $this->get_attempt_status($attempt)
+            ?? $this->get_room_status($userid) ?? new status(status::OK);
     }
 
     /**
@@ -308,6 +309,17 @@ final class access {
     private function get_time_status(int $userid): ?status {
         $window = $this->get_window($userid);
         $now = util::now();
+        $slot = $this->needs_booking($userid) ? slot_service::get_own($this->get_review(), $userid) : null;
+        if ($slot) {
+            return match (true) {
+                $now < (int) $slot->timestart => new status('slotearly', (int) $slot->timestart),
+                $now > (int) $slot->timeend => new status('slotlate', (int) $slot->timeend),
+                default => null,
+            };
+        }
+        if ($this->needs_booking($userid) && (!$window->timeclose || $now <= $window->timeclose)) {
+            return new status('notbooked');
+        }
         if (!$window->timeopen || $now < $window->timeopen) {
             return new status('early', $window->timeopen);
         }
@@ -315,6 +327,41 @@ final class access {
             return new status('late', $window->timeclose);
         }
         return null;
+    }
+
+    /**
+     * Whether a student has to choose a time in the room. Own dates of a person replace that.
+     *
+     * @param int $userid the student
+     * @return bool
+     */
+    public function needs_booking(int $userid): bool {
+        return $this->get_review()->is_on('usebooking') && $this->get_window($userid)->source !== 'user';
+    }
+
+    /**
+     * Whether network, room code and time limit allow a look. They belong to the browser of the present person, so for
+     * somebody else there is nothing to check.
+     *
+     * @param int $userid the student
+     * @return status|null null when nothing speaks against it
+     */
+    private function get_room_status(int $userid): ?status {
+        global $USER;
+        return $userid === (int) $USER->id ? room::get_status($this, $userid) : null;
+    }
+
+    /**
+     * The last moment a student can look at the exam: end of the review, of the booked time, or of the time limit.
+     *
+     * @param int $userid the student
+     * @return int 0 without any end
+     */
+    public function get_end(int $userid): int {
+        $slot = $this->needs_booking($userid) ? slot_service::get_own($this->get_review(), $userid) : null;
+        $ends = [$slot ? (int) $slot->timeend : $this->get_window($userid)->timeclose, room::get_time_limit($this, $userid)];
+        $ends = array_filter($ends);
+        return $ends ? min($ends) : 0;
     }
 
     /**
