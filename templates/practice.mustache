@@ -1,0 +1,184 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_examreview/practice
+
+    Learning review of a student.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "cmid": 1,
+        "attempt": 2,
+        "slot": 3,
+        "sesskey": "abc",
+        "progress": "2 of 5 settled",
+        "percent": 40,
+        "allright": false,
+        "finished": false,
+        "pointsurl": "#",
+        "attempts": [],
+        "questions": [
+            {
+                "number": "3",
+                "state": "open",
+                "lost": true,
+                "good": false,
+                "active": true,
+                "label": "Question 3, open",
+                "short": "open",
+                "url": "#"
+            }
+        ],
+        "current": {
+            "title": "Question 3",
+            "state": "",
+            "html": "",
+            "try": null,
+            "start": true,
+            "again": false,
+            "left": "Tries left: 2",
+            "canreveal": true,
+            "wrong": true,
+            "aside": false,
+            "canaside": true,
+            "note": {
+                "causes": [
+                    {
+                        "value": "misread",
+                        "name": "Misread it",
+                        "checked": false
+                    }
+                ],
+                "text": "",
+                "max": 5000
+            },
+            "ask": {
+                "text": "",
+                "sent": "",
+                "answered": false,
+                "texthtml": "",
+                "answer": "",
+                "max": 5000
+            },
+            "nexturl": "#"
+        }
+    }
+}}
+<div class="examreview-card examreview-examhead">
+    <div class="examreview-grow">
+        <h2 class="examreview-title">{{#str}}practice, local_examreview{{/str}}</h2>
+        {{#allright}}<div>{{#str}}practice_allright, local_examreview{{/str}}</div>{{/allright}}
+        {{^allright}}
+        <div class="examreview-muted">{{progress}}</div>
+        <div class="progress examreview-progress" role="progressbar" aria-label="{{progress}}" aria-valuenow="{{percent}}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: {{percent}}%"></div></div>
+        {{#finished}}<div><strong>{{#str}}practice_finished, local_examreview{{/str}}</strong></div>{{/finished}}
+        {{/allright}}
+    </div>
+    <a class="btn btn-outline-secondary" href="{{pointsurl}}">{{#str}}points, local_examreview{{/str}}</a>
+</div>
+{{#attempts.0}}
+<nav class="examreview-attempts" aria-label="{{#str}}attempts, local_examreview{{/str}}">
+    {{#attempts}}<a class="btn btn-sm {{#active}}btn-secondary{{/active}}{{^active}}btn-outline-secondary{{/active}}" href="{{url}}"{{#active}} aria-current="page"{{/active}}>{{#str}}attempt, local_examreview, {{number}}{{/str}}</a>{{/attempts}}
+</nav>
+{{/attempts.0}}
+<nav class="examreview-questions" aria-label="{{#str}}questions, local_examreview{{/str}}">
+    {{#questions}}<a class="examreview-q{{#lost}} examreview-q-lost{{/lost}}{{#good}} examreview-q-good{{/good}}{{#active}} examreview-q-active{{/active}}" href="{{url}}" aria-label="{{label}}"{{#active}} aria-current="true"{{/active}}><span>{{number}}</span><small>{{short}}</small></a>{{/questions}}
+</nav>
+{{#current}}
+<div class="examreview-two">
+    <div class="examreview-main">
+        {{#start}}
+        <div class="examreview-card">
+            <h3 class="examreview-subtitle">{{title}}</h3>
+            <p>{{#str}}practice_start_desc, local_examreview{{/str}}</p>
+            <form method="post" action="practice.php">
+                <input type="hidden" name="id" value="{{cmid}}"><input type="hidden" name="attempt" value="{{attempt}}"><input type="hidden" name="q" value="{{slot}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
+                <div class="examreview-actions">
+                    <button type="submit" name="action" value="start" class="btn btn-primary">{{#str}}practice_start, local_examreview{{/str}}</button>
+                    <button type="submit" name="action" value="reveal" class="btn btn-outline-secondary">{{#str}}practice_reveal, local_examreview{{/str}}</button>
+                </div>
+                <div class="examreview-muted examreview-keys">{{left}}</div>
+            </form>
+        </div>
+        {{/start}}
+        {{#try}}
+        <form method="post" action="practice.php" enctype="multipart/form-data" accept-charset="utf-8" id="responseform">
+            <input type="hidden" name="id" value="{{cmid}}"><input type="hidden" name="attempt" value="{{attempt}}"><input type="hidden" name="q" value="{{slot}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="action" value="check">
+            <div class="examreview-question examreview-try">{{{html}}}</div>
+        </form>
+        <form method="post" action="practice.php" class="examreview-actions">
+            <input type="hidden" name="id" value="{{cmid}}"><input type="hidden" name="attempt" value="{{attempt}}"><input type="hidden" name="q" value="{{slot}}"><input type="hidden" name="sesskey" value="{{sesskey}}">
+            {{#again}}<button type="submit" name="action" value="start" class="btn btn-primary">{{#str}}practice_again, local_examreview{{/str}}</button>{{/again}}
+            <button type="submit" name="action" value="reveal" class="btn btn-outline-secondary">{{#str}}practice_reveal, local_examreview{{/str}}</button>
+            <span class="examreview-muted">{{left}}</span>
+        </form>
+        {{/try}}
+        {{#html}}
+        {{#state}}<p><span class="examreview-badge examreview-badge-good"><i class="fa fa-check" aria-hidden="true"></i> {{state}}</span></p>{{/state}}
+        <div class="examreview-question">{{{html}}}</div>
+        {{/html}}
+        {{#nexturl}}<p class="examreview-then"><a class="btn btn-outline-secondary" href="{{nexturl}}">{{#str}}practice_next, local_examreview{{/str}} <i class="fa fa-arrow-right" aria-hidden="true"></i></a></p>{{/nexturl}}
+    </div>
+    <div class="examreview-side">
+        {{#note}}
+        <form method="post" action="practice.php" class="examreview-card">
+            <input type="hidden" name="id" value="{{cmid}}"><input type="hidden" name="attempt" value="{{attempt}}"><input type="hidden" name="q" value="{{slot}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="action" value="describe">
+            <fieldset class="examreview-outcomes">
+                <legend>{{#str}}cause, local_examreview{{/str}}</legend>
+                {{#causes}}
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="cause" id="examreview-cause-{{value}}" value="{{value}}"{{#checked}} checked{{/checked}}>
+                    <label class="form-check-label" for="examreview-cause-{{value}}">{{name}}</label>
+                </div>
+                {{/causes}}
+            </fieldset>
+            <label for="examreview-notefield">{{#str}}practice_note, local_examreview{{/str}}</label>
+            <textarea class="form-control" id="examreview-notefield" name="note" rows="3" maxlength="{{max}}">{{text}}</textarea>
+            <div class="examreview-muted">{{#str}}practice_private, local_examreview{{/str}}</div>
+            <div class="examreview-actions examreview-keep"><button type="submit" class="btn btn-sm btn-outline-secondary">{{#str}}savechanges, core{{/str}}</button></div>
+        </form>
+        {{/note}}
+        {{#ask}}
+        <section class="examreview-card">
+            <h3 class="examreview-subtitle">{{#str}}ask, local_examreview{{/str}}</h3>
+            {{#answered}}
+            <blockquote class="examreview-quote">{{{texthtml}}}</blockquote>
+            <div class="examreview-decision"><strong>{{#str}}ask_answer, local_examreview{{/str}}</strong><p>{{{answer}}}</p></div>
+            {{/answered}}
+            {{^answered}}
+            <form method="post" action="practice.php">
+                <input type="hidden" name="id" value="{{cmid}}"><input type="hidden" name="attempt" value="{{attempt}}"><input type="hidden" name="q" value="{{slot}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="action" value="ask">
+                <label for="examreview-askfield">{{#str}}ask_text, local_examreview{{/str}}</label>
+                <textarea class="form-control" id="examreview-askfield" name="text" rows="3" maxlength="{{max}}" required>{{text}}</textarea>
+                <div class="examreview-muted">{{#sent}}{{#str}}ask_waiting, local_examreview, {{sent}}{{/str}}{{/sent}}{{^sent}}{{#str}}ask_desc, local_examreview{{/str}}{{/sent}}</div>
+                <div class="examreview-actions examreview-keep"><button type="submit" class="btn btn-sm btn-outline-secondary">{{#str}}ask_send, local_examreview{{/str}}</button></div>
+            </form>
+            {{/answered}}
+        </section>
+        {{/ask}}
+        {{#canaside}}
+        <form method="post" action="practice.php">
+            <input type="hidden" name="id" value="{{cmid}}"><input type="hidden" name="attempt" value="{{attempt}}"><input type="hidden" name="q" value="{{slot}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="action" value="aside"><input type="hidden" name="aside" value="{{#aside}}0{{/aside}}{{^aside}}1{{/aside}}">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">{{#aside}}{{#str}}aside_back, local_examreview{{/str}}{{/aside}}{{^aside}}{{#str}}aside_put, local_examreview{{/str}}{{/aside}}</button>
+        </form>
+        {{/canaside}}
+    </div>
+</div>
+{{/current}}

@@ -78,12 +78,17 @@ $decide = (bool) array_filter(array_intersect_key(
     $values,
     array_flip(['twoperson', 'holdrelease', 'blind', 'showmarkers', 'allowlower'])
 ));
-$custom = ['cmid' => $id, 'published' => $review->is_published(), 'room' => $room, 'decide' => $decide];
+$custom = [
+    'cmid' => $id, 'published' => $review->is_published(), 'mode' => $review->record->mode,
+    'room' => $room, 'decide' => $decide,
+];
 $form = new setup_form($url, $custom, 'post', '', ['class' => 'examreview-form']);
 $form->set_data(['id' => $id] + $values);
 if (!$review->is_final() && ($data = $form->get_data())) {
     $changes = array_diff_key((array) $data, array_flip(['id', 'revision', 'submitbutton']));
-    $changes['instructions'] = \local_examreview\local\util::clean_text((string) $data->instructions, false);
+    if (isset($data->instructions)) {
+        $changes['instructions'] = \local_examreview\local\util::clean_text((string) $data->instructions, false);
+    }
     publisher::save($access, $changes, $access->review ? (int) $data->revision : null);
     $url->set_anchor('examreview-check');
     $text = get_string($review->is_published() ? 'changessaved' : 'saved', $review->is_published() ? 'core' : 'local_examreview');

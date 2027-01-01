@@ -73,9 +73,10 @@
         }
     }
 }}
-<div class="examreview-setup" data-region="examreview-setup">
+<div class="examreview-setup" data-region="examreview-setup" data-mode="{{mode}}">
     {{#final}}<div class="examreview-empty"><p>{{#str}}finalinfo, local_examreview{{/str}}</p></div>{{/final}}
     {{#haspresets}}
+    <div data-region="examreview-formal">
     <h3 class="examreview-subtitle">{{#str}}presets, local_examreview{{/str}}</h3>
     <div class="examreview-presets">
         {{#presets}}
@@ -87,6 +88,7 @@
         {{/presets}}
     </div>
     <p class="examreview-muted" data-region="examreview-presetnote" aria-live="polite"></p>
+    </div>
     {{/haspresets}}
     <div class="examreview-two examreview-two-wide">
         <div class="examreview-main" id="examreview-form">{{{form}}}</div>
@@ -122,7 +124,7 @@
                     <button type="submit" class="btn btn-primary">{{#str}}action_publish, local_examreview{{/str}}</button>
                 </form>
                 {{/canpublish}}
-                {{#published}}<p><i class="fa fa-bullhorn" aria-hidden="true"></i> {{#str}}publishedinfo, local_examreview{{/str}}</p>{{/published}}
+                {{#published}}{{#dates}}<p><i class="fa fa-bullhorn" aria-hidden="true"></i> {{#str}}publishedinfo, local_examreview{{/str}}</p>{{/dates}}{{/published}}
                 {{#canwithdraw}}
                 <form method="post" action="setup.php">
                     <input type="hidden" name="id" value="{{cmid}}">
@@ -140,7 +142,7 @@
                 </form>
                 {{/candelete}}
             </section>
-            {{#preview}}{{> local_examreview/preview }}{{/preview}}
+            {{#preview}}<div data-region="examreview-formal">{{> local_examreview/preview }}</div>{{/preview}}
         </div>
     </div>
 </div>

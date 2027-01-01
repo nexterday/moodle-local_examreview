@@ -1,0 +1,88 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_examreview/class
+
+    Figures of a class without names, and questions of students.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "cmid": 1,
+        "sesskey": "abc",
+        "error": "",
+        "people": 42,
+        "hint": "",
+        "canrepeat": true,
+        "rows": [
+            {
+                "entryid": 5,
+                "title": "Question 4: Falling stone",
+                "share": 69,
+                "repeat": true,
+                "missed": "11 of 16 did not have full marks.",
+                "solved": "Tried again: 9, solved: 7.",
+                "causes": "Misread it: 6, Did not know it: 2",
+                "waiting": {
+                    "count": 2,
+                    "rows": [
+                        {
+                            "text": "Why not 30 m/s?"
+                        }
+                    ],
+                    "typed": "",
+                    "canwrite": true,
+                    "max": 5000
+                },
+                "done": null
+            }
+        ]
+    }
+}}
+{{#error}}<div class="alert alert-danger" role="alert">{{error}}</div>{{/error}}
+<p class="examreview-muted">{{#str}}class_desc, local_examreview, {{people}}{{/str}} {{hint}}</p>
+{{^rows}}<div class="examreview-empty"><p>{{#str}}correct_none, local_examreview{{/str}}</p></div>{{/rows}}
+{{#rows}}
+<section class="examreview-card">
+    <h3 class="examreview-subtitle">{{title}} {{#repeat}}<span class="examreview-badge examreview-badge-late">{{#str}}class_repeat, local_examreview{{/str}}</span>{{/repeat}}</h3>
+    <div class="progress examreview-progress" role="progressbar" aria-label="{{title}}: {{missed}}" aria-valuenow="{{share}}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar examreview-bar-lost" style="width: {{share}}%"></div></div>
+    <div>{{missed}} {{solved}}</div>
+    {{#causes}}<div class="examreview-muted">{{causes}}</div>{{/causes}}
+    {{#waiting}}
+    <div class="examreview-decision">
+        <strong>{{#str}}class_asked, local_examreview, {{count}}{{/str}}</strong>
+        {{#rows}}<blockquote class="examreview-quote">{{{text}}}</blockquote>{{/rows}}
+        {{#canwrite}}
+        <form method="post" action="classview.php">
+            <input type="hidden" name="id" value="{{cmid}}"><input type="hidden" name="q" value="{{entryid}}"><input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="action" value="answer">
+            <label for="examreview-answer-{{entryid}}">{{#str}}class_answer, local_examreview{{/str}}</label>
+            <textarea class="form-control" id="examreview-answer-{{entryid}}" name="text" rows="3" maxlength="{{max}}" required>{{typed}}</textarea>
+            <div class="examreview-actions examreview-keep"><button type="submit" class="btn btn-primary">{{#str}}class_send, local_examreview{{/str}}</button></div>
+        </form>
+        {{/canwrite}}
+    </div>
+    {{/waiting}}
+    {{#done}}
+    <details class="examreview-note">
+        <summary>{{#str}}class_done, local_examreview, {{count}}{{/str}}</summary>
+        {{#rows}}<blockquote class="examreview-quote">{{{text}}}</blockquote><p>{{{answer}}}</p>{{/rows}}
+    </details>
+    {{/done}}
+</section>
+{{/rows}}

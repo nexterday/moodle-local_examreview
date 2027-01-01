@@ -94,3 +94,16 @@ A single test: `vendor/bin/phpunit --filter test_mark_survives_regrade local/exa
 - [ ] **TP-52 Changed in between.** Look at the effect, change a mark in the quiz in a second tab, press "Correct now". Expected: nothing starts, the new numbers appear. Change a mark after the start and before cron: this one stays and is listed with its reason. Automatic: `correction_test`.
 - [ ] **TP-53 Take back.** Take a correction back after one mark was changed by hand. Expected: all others are as before, this one stays and is listed; objections that were answered by the correction are open again. Automatic: `correction_test`, `correct.feature`.
 - [ ] **TP-54 Who can correct.** Open the page as a tutor, and as a teacher of one group with separate groups. Expected: no permission. Take the right away between start and cron. Expected: nothing changes. Automatic: `correction_test`.
+
+### Learning review
+
+- [ ] **TP-55 Set up.** Choose "Learning review of a practice test", save, publish. Expected: the parts of a formal review disappear; without an end of the quiz and with "When the quiz has closed" the check says what is missing. Automatic: `practice.feature`.
+- [ ] **TP-56 When it opens.** As a student, open the page before the quiz has closed, after it, with the grade hidden in the gradebook, and with marks and correctness switched off in the quiz. Expected: open only in the second case; each refusal says why. Automatic: `practice_test`.
+- [ ] **TP-57 Try before the solution.** Open a wrong question and search the page source for the right answer. Expected: it is not there, also not after a wrong try. After a right try or "Show me" it appears, if the quiz shows right answers. Automatic: `practice_test`.
+- [ ] **TP-58 Nothing changes in the quiz.** Compare attempt, mark and grade before and after several tries. Automatic: `practice_test`.
+- [ ] **TP-59 Variants and files.** Use a calculated question and one with a picture in the text. Expected: the second try has the same numbers, and the picture is visible. The address of the picture opens for nobody else.
+- [ ] **TP-60 Twice.** Press "Try again" and "Check" twice, and answer in an old tab. Expected: one try is counted. Automatic: `practice_test`.
+- [ ] **TP-61 Notes stay private.** Choose a reason and write a note. Expected: the teacher sees the number of each reason once enough students have taken part, and never the note. Automatic: `practice_test`, `practice.feature`.
+- [ ] **TP-62 Ask.** Two students ask about the same question, the teacher answers once. Expected: both get a message without the answer in it, and see the answer on the page; the teacher sees no names. With separate groups a tutor sees and answers only the own group. Automatic: `practice_test`, `practice.feature`.
+- [ ] **TP-63 Open points.** Solve one question and put another aside. Expected: both leave "My open points"; the second can be taken back.
+- [ ] **TP-64 Class.** Compare "Without full marks" with the statistics of the quiz. Expected: the same numbers; questions most students missed are marked as worth repeating.

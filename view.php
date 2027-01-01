@@ -75,7 +75,7 @@ if (!$status->is_ok()) {
     $data = [
         'title' => $status->get_title(), 'text' => $status->get_next(),
     ];
-    if (!in_array($status->code, ['notpublished', 'notallowed', 'noattempt'])) {
+    if ($access->review?->is_formal() && !in_array($status->code, ['notpublished', 'notallowed', 'noattempt'])) {
         $window = $access->get_window($userid);
         $data['facts'] = [
             ['name' => get_string('timeopen', 'local_examreview'), 'value' => util::date($window->timeopen)],
@@ -115,6 +115,10 @@ if (!$status->is_ok()) {
     echo $OUTPUT->render_from_template('local_examreview/status', $data);
     echo $OUTPUT->footer();
     die;
+}
+
+if (!$access->review->is_formal()) {
+    redirect(page::url($access, 'practice', $params));
 }
 
 $view = new exam_view($access, $access->get_attempt((int) $attempt->id));

@@ -1,0 +1,53 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_examreview/points
+
+    Open points of a student in a course.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "groups": [
+            {
+                "quiz": "Practice test: forces",
+                "rows": [
+                    {
+                        "title": "Question 4",
+                        "cause": "Misread it",
+                        "note": "Look at the units first.",
+                        "url": "#"
+                    }
+                ]
+            }
+        ]
+    }
+}}
+<h2 class="examreview-title">{{#str}}points, local_examreview{{/str}}</h2>
+<p class="examreview-muted">{{#str}}points_desc, local_examreview{{/str}}</p>
+{{#groups}}
+<h3 class="examreview-subtitle">{{quiz}}</h3>
+{{#rows}}
+<div class="examreview-card examreview-row">
+    <div class="examreview-grow"><strong>{{title}}</strong>{{#cause}} <span class="examreview-badge">{{cause}}</span>{{/cause}}{{#note}}<div>{{{note}}}</div>{{/note}}</div>
+    <a class="btn btn-sm btn-outline-secondary" href="{{url}}">{{#str}}practice_start, local_examreview{{/str}}<span class="visually-hidden"> {{quiz}}, {{title}}</span></a>
+</div>
+{{/rows}}
+{{/groups}}
+{{^groups}}<div class="examreview-empty"><p>{{#str}}points_none, local_examreview{{/str}}</p></div>{{/groups}}
