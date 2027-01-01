@@ -42,8 +42,15 @@ const startClock = () => {
     const tick = async() => {
         const left = Math.max(0, Math.round((end - performance.now()) / 1000));
         if (left === 0) {
-            document.querySelector('[data-region="examreview-exam"]').remove();
-            document.querySelector('[data-region="examreview-timeup"]').hidden = false;
+            const exam = document.querySelector('[data-region="examreview-exam"]');
+            const end = document.querySelector('[data-region="examreview-timeup"]');
+            // An objection somebody is writing has its own deadline and stays.
+            const form = exam.querySelector('[data-region="examreview-objectform"]');
+            if (form) {
+                end.after(form.closest('[data-region="examreview-objection"]'));
+            }
+            exam.remove();
+            end.hidden = false;
             return;
         }
         const days = Math.floor(left / 86400);

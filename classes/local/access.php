@@ -284,12 +284,9 @@ final class access {
      * @return status
      */
     public function get_status(int $userid, ?\stdClass $attempt = null): status {
-        $review = $this->review;
-        if (!self::is_enabled() || !$review || !$review->is_published()) {
-            return new status('notpublished');
-        }
-        if (!has_capability('local/examreview:review', $this->context(), $userid, false) || !$this->is_active($userid)) {
-            return new status('notallowed');
+        $status = $this->get_base_status($userid);
+        if ($status) {
+            return $status;
         }
         $attempts = $this->get_attempts($userid);
         $attempt ??= $attempts ? reset($attempts) : null;
@@ -327,6 +324,47 @@ final class access {
             return new status('late', $window->timeclose);
         }
         return null;
+    }
+
+    /**
+     * Whether there is a review for this person at all.
+     *
+     * @param int $userid the student
+     * @return status|null null when there is one
+     */
+    private function get_base_status(int $userid): ?status {
+        if (!self::is_enabled() || !$this->review || !$this->review->is_published()) {
+            return new status('notpublished');
+        }
+        if (!has_capability('local/examreview:review', $this->context(), $userid, false) || !$this->is_active($userid)) {
+            return new status('notallowed');
+        }
+        return null;
+    }
+
+    /**
+     * What speaks against an objection now. It has its own deadline, and can be sent after the exam has left the screen.
+     *
+     * @param int $userid the student
+     * @param \stdClass $attempt row of the attempt
+     * @return status|null null when nothing does
+     */
+    public function get_object_block(int $userid, \stdClass $attempt): ?status {
+        $status = $this->get_base_status($userid);
+        if ($status) {
+            return $status;
+        }
+        if (!$this->review->is_formal() || !$this->review->is_on('allowobject')) {
+            return new status('objectoff');
+        }
+        $window = $this->get_window($userid);
+        if (!$window->timeopen || util::now() < $window->timeopen) {
+            return new status('early', $window->timeopen);
+        }
+        if ($this->review->is_final() || ($window->timeobject && util::now() > $window->timeobject)) {
+            return new status('objectlate', $window->timeobject);
+        }
+        return $this->get_attempt_status($attempt);
     }
 
     /**

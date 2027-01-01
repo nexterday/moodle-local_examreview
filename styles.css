@@ -192,6 +192,10 @@
     text-decoration: none;
 }
 
+.examreview-questions .examreview-q:not(:hover) {
+    text-decoration: none;
+}
+
 .examreview-q small {
     font-size: 0.75rem;
 }
@@ -213,7 +217,7 @@
 }
 
 /* The essay field of Moodle stays white in dark mode, and long choices are wider than a phone. */
-.examreview-question .qtype_essay_response {
+.examreview-question .que.essay .qtype_essay_response.readonly {
     background-color: var(--bs-body-bg);
     color: var(--bs-body-color);
 }
@@ -375,6 +379,56 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+}
+
+.examreview-q-case {
+    border-bottom: 3px solid var(--bs-primary);
+}
+
+.examreview-reasons {
+    margin-bottom: 1rem;
+}
+
+.examreview-reasons legend {
+    font-size: 1rem;
+    margin-bottom: 0.25rem;
+}
+
+.examreview-saved {
+    margin: 0.25rem 0 0.75rem;
+    min-height: 1.5rem;
+}
+
+.examreview-notsaved {
+    color: var(--bs-danger-text-emphasis);
+    font-weight: 700;
+}
+
+.examreview-objection .examreview-actions {
+    margin-bottom: 0.5rem;
+}
+
+.examreview-quote {
+    border-left: 3px solid var(--bs-border-color);
+    font-size: 1rem;
+    margin: 0.75rem 0;
+    overflow-wrap: anywhere;
+    padding-left: 0.75rem;
+}
+
+.examreview-case-submitted,
+.examreview-case-inwork {
+    background-color: var(--bs-primary-bg-subtle);
+    color: var(--bs-primary-text-emphasis);
+}
+
+.examreview-case-released {
+    background-color: var(--bs-success-bg-subtle);
+    color: var(--bs-success-text-emphasis);
+}
+
+.examreview-caseactive {
+    outline: 2px solid var(--bs-primary);
 }
 
 @media (min-width: 992px) {

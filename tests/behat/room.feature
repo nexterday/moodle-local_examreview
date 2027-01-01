@@ -9,25 +9,25 @@ Feature: Review in a room
       | enabled | 1 | local_examreview |
     And the following "courses" exist:
       | fullname           | shortname |
-      | Biology & Genetics | BIO       |
+      | Physics & Computing | PHY      |
     And the following "users" exist:
       | username | firstname | lastname |
       | alex     | Alex      | Weber    |
       | mia      | Mia       | Keller   |
     And the following "course enrolments" exist:
       | user | course | role           |
-      | alex | BIO    | editingteacher |
-      | mia  | BIO    | student        |
+      | alex | PHY    | editingteacher |
+      | mia  | PHY    | student        |
     And the following "activities" exist:
       | activity | name       | course | idnumber | preferredbehaviour |
-      | quiz     | Final exam | BIO    | exam     | deferredfeedback   |
+      | quiz     | Final exam | PHY    | exam     | deferredfeedback   |
     And the following "question categories" exist:
       | contextlevel    | reference | name |
       | Activity module | exam      | Exam |
     And the following "questions" exist:
       | questioncategory | qtype     | name   | questiontext                       |
-      | Exam             | truefalse | First  | Plants have cells with cell walls. |
-      | Exam             | truefalse | Second | Humans have 48 chromosomes.        |
+      | Exam             | truefalse | First  | Force is mass times acceleration.  |
+      | Exam             | truefalse | Second | Sound travels faster than light.   |
     And quiz "Final exam" contains the following questions:
       | question | page |
       | First    | 1    |
@@ -58,7 +58,7 @@ Feature: Review in a room
     Then I should see "Booked. You get a message with the details."
     And I should see "Your time starts on"
     And I should see "F 30"
-    And I should not see "Plants have cells with cell walls."
+    And I should not see "Force is mass times acceleration."
     When I am on the "Final exam" "local_examreview > room" page logged in as alex
     Then I should see "places taken: 1 of 1"
     And I should see "Mia Keller"
@@ -73,13 +73,13 @@ Feature: Review in a room
       | Final exam | 1       | K7P3XM   |
     When I am on the "Final exam" "quiz activity" page logged in as mia
     And I click on "Enter the code" "link"
-    Then I should not see "Plants have cells with cell walls."
+    Then I should not see "Force is mass times acceleration."
     When I set the field "Code of the room" to "aaaaaa"
     And I press "Show my exam"
     Then I should see "This is not the code of the room."
     When I set the field "Code of the room" to "k7p 3xm"
     And I press "Show my exam"
-    Then I should see "Plants have cells with cell walls."
+    Then I should see "Force is mass times acceleration."
     When I am on the "Final exam" "local_examreview > room" page logged in as alex
     Then I should see "K7P 3XM"
     And I should see "Mia Keller"

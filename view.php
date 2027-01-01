@@ -25,6 +25,7 @@
 
 require_once(__DIR__ . '/../../config.php');
 
+use local_examreview\local\case_service;
 use local_examreview\local\exam_view;
 use local_examreview\local\page;
 use local_examreview\local\room;
@@ -101,6 +102,14 @@ if (!$status->is_ok()) {
     if ($status->code === 'code') {
         $data['code'] = ['action' => page::url($access, 'view', $params)->out(false), 'sesskey' => sesskey()];
     }
+    if ($attempt) {
+        $cases = $access->review?->is_formal() ? case_service::get_for_attempt($access->review, (int) $attempt->id) : [];
+        $late = in_array($status->code, ['late', 'slotlate', 'timeup']) && !$access->get_object_block($userid, $attempt);
+        if ($access->review?->is_published() && ($cases || $late)) {
+            $data['casesurl'] = page::url($access, 'cases', ['attempt' => $attempt->id])->out(false);
+            $data['casestext'] = get_string($cases ? 'mycases' : 'mycases_new', 'local_examreview');
+        }
+    }
     $data['backurl'] = (new moodle_url('/course/view.php', ['id' => $course->id]))->out(false);
     echo $OUTPUT->header();
     echo $OUTPUT->render_from_template('local_examreview/status', $data);
@@ -115,6 +124,7 @@ if ($exam->slot) {
     $view->prepare_page($exam->slot);
 }
 $PAGE->requires->js_call_amd('local_examreview/exam', 'init');
+$PAGE->requires->js_call_amd('local_examreview/objection', 'init');
 echo $OUTPUT->header();
 echo $OUTPUT->render_from_template('local_examreview/exam', $exam->export_for_template($OUTPUT));
 // Scripts of questions are printed with the footer and hold addresses of pictures too.

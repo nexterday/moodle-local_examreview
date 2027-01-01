@@ -41,6 +41,12 @@ class behat_local_examreview_generator extends behat_generator_base {
                 'required' => ['quiz'],
                 'switchids' => ['quiz' => 'quizid'],
             ],
+            'objections' => [
+                'singular' => 'objection',
+                'datagenerator' => 'objection',
+                'required' => ['quiz', 'user'],
+                'switchids' => ['quiz' => 'quizid', 'user' => 'userid'],
+            ],
         ];
     }
 

@@ -47,13 +47,17 @@
                 "marks": "2/4",
                 "label": "Question 1, 2 of 4 marks",
                 "lost": true,
+                "case": false,
                 "active": true,
                 "url": "#"
             }
         ],
+        "casesurl": "#",
+        "casescount": 0,
         "watermark": "data:,",
         "current": {
             "html": "<p>Question</p>",
+            "panel": null,
             "position": "1 of 20",
             "previous": "",
             "next": "#"
@@ -79,9 +83,12 @@
     {{/attempts.0}}
     <div class="examreview-bar">
         <nav class="examreview-questions" aria-label="{{#str}}questions, local_examreview{{/str}}" data-region="examreview-questions">
-            {{#questions}}<a class="examreview-q{{#lost}} examreview-q-lost{{/lost}}{{#active}} examreview-q-active{{/active}}" href="{{url}}" aria-label="{{label}}"{{#active}} aria-current="true"{{/active}}><span>{{number}}</span>{{#marks}}<small>{{marks}}</small>{{/marks}}</a>{{/questions}}
+            {{#questions}}<a class="examreview-q{{#lost}} examreview-q-lost{{/lost}}{{#case}} examreview-q-case{{/case}}{{#active}} examreview-q-active{{/active}}" href="{{url}}" aria-label="{{label}}"{{#active}} aria-current="true"{{/active}}><span>{{number}}</span>{{#marks}}<small>{{marks}}</small>{{/marks}}</a>{{/questions}}
         </nav>
+        <div class="examreview-actions">
         {{#canfilter}}<a class="btn btn-sm {{#lostonly}}btn-warning{{/lostonly}}{{^lostonly}}btn-outline-secondary{{/lostonly}} examreview-filter" href="{{filterurl}}">{{#lostonly}}{{#str}}exam_all, local_examreview{{/str}}{{/lostonly}}{{^lostonly}}{{#str}}exam_lostonly, local_examreview{{/str}}{{/lostonly}}</a>{{/canfilter}}
+        {{#casesurl}}<a class="btn btn-sm btn-outline-secondary" href="{{casesurl}}">{{#str}}mycases, local_examreview{{/str}} ({{casescount}})</a>{{/casesurl}}
+        </div>
     </div>
     {{#nolost}}
     <div class="examreview-empty">
@@ -102,6 +109,7 @@
                 {{#next}}<a class="btn btn-primary" href="{{next}}">{{#str}}nextquestion, local_examreview{{/str}} <i class="fa fa-arrow-right" aria-hidden="true"></i></a>{{/next}}
             </nav>
         </div>
+        {{#panel}}<div class="examreview-side">{{> local_examreview/case_panel }}</div>{{/panel}}
     </div>
     {{/current}}
 </div>

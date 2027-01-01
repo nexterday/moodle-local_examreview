@@ -64,7 +64,7 @@ final class publish_test extends \advanced_testcase {
         set_config('enabled', 1, 'local_examreview');
         $this->setAdminUser();
         $this->generator = $this->getDataGenerator()->get_plugin_generator('local_examreview');
-        $course = $this->getDataGenerator()->create_course(['fullname' => 'Cells & <tissue>']);
+        $course = $this->getDataGenerator()->create_course(['fullname' => 'Forces & <fields>']);
         $this->exam = $this->generator->create_exam([], ['name' => 'Exam A & B'], $course);
         $this->student = $this->getDataGenerator()->create_and_enrol($course, 'student', ['lang' => 'en']);
         $this->generator->create_attempt($this->exam, (int) $this->student->id);

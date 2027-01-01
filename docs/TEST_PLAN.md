@@ -57,3 +57,15 @@ A single test: `vendor/bin/phpunit --filter test_mark_survives_regrade local/exa
 - [ ] **TP-24 Missed time.** Book a time, do not come. Expected: another time can be booked; somebody who has looked at the exam cannot book again. Automatic: `room_test`.
 - [ ] **TP-25 Changed time.** Change the room of a booked time, then delete it. Expected: one message each; more places alone send none. Automatic: `room_test`.
 - [ ] **TP-26 Supervisor.** Open "Room" as a teacher without the right to edit, with one group in separate groups. Expected: code and own group only, no buttons to change times. Automatic: `room_test`.
+
+### Objections
+
+- [ ] **TP-27 Write and send.** As a student, open a question, choose a reason, write "p<0.05 & <b>bold</b>", wait for "Saved", reload, send. Expected: the text is still there after the reload, a receipt number appears, the text is shown letter by letter, one message arrives without the text. Automatic: `case_test`, `object.feature`.
+- [ ] **TP-28 Take back.** Take the objection back, change it, send it again. Expected: the same receipt number. Once a teacher has opened the case, the button is gone. Automatic: `case_test`, `object.feature`.
+- [ ] **TP-29 Two tabs.** Write in two tabs of the same question. Expected: the second tab says that the text was changed elsewhere and keeps its own text in the field. Automatic: `case_test`.
+- [ ] **TP-30 Server away.** While typing, let the server refuse, answer with 503, and accept without answering. Expected: a note after at most ten seconds, the text stays, "Send" can be pressed again, and the text is saved by itself when the server is back.
+- [ ] **TP-31 Login ended.** Delete the session cookie and go on typing. Expected: no jump to the login page, a note, and a button that copies the text.
+- [ ] **TP-32 Double click.** Press "Send" twice quickly. Expected: one objection, one message, one row in the record. Automatic: `case_test`.
+- [ ] **TP-33 Deadline.** Let the time to look end while somebody writes, with a later deadline for objections. Expected: the exam leaves the screen, the form stays and can be sent. After the deadline the objection is refused with its date. Automatic: `case_test` for the dates.
+- [ ] **TP-34 Numbers of others.** Change attempt and question in the address of `cases.php` and in the web service. Expected: "There is no finished attempt with this number in your exam." Automatic: `case_test`.
+- [ ] **TP-35 Whole exam and limit.** Allow objections to the whole exam, set the site limit to two questions. Expected: the third objection is refused and its text stays in the form. Automatic: `case_test`.
