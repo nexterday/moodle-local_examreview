@@ -1,0 +1,106 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_examreview/case_panel
+
+    Objection to one question: the form, or how it stands.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "title": "Object to question 3",
+        "cmid": 1,
+        "attempt": 2,
+        "slot": 3,
+        "sesskey": "abc",
+        "deadline": "Objections until Friday, 18:00",
+        "error": "",
+        "form": {
+            "reasons": [
+                {
+                    "value": "wrongmark",
+                    "name": "My answer was marked wrongly",
+                    "checked": true
+                }
+            ],
+            "text": "",
+            "revision": 0,
+            "max": 5000,
+            "kept": "",
+            "takenback": false
+        }
+    }
+}}
+<section class="examreview-card examreview-objection" data-region="examreview-objection" data-cmid="{{cmid}}" data-attempt="{{attempt}}" data-slot="{{slot}}">
+    {{#error}}<div class="alert alert-danger" role="alert">{{error}}</div>{{/error}}
+    {{#form}}
+    <h3 class="examreview-subtitle">{{title}}</h3>
+    {{#takenback}}<p class="examreview-muted">{{#str}}object_wastakenback, local_examreview{{/str}}</p>{{/takenback}}
+    <form method="post" action="cases.php" data-region="examreview-objectform">
+        <input type="hidden" name="id" value="{{cmid}}">
+        <input type="hidden" name="attempt" value="{{attempt}}">
+        <input type="hidden" name="q" value="{{slot}}">
+        <input type="hidden" name="action" value="submit">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="revision" value="{{revision}}">
+        <fieldset class="examreview-reasons">
+            <legend>{{#str}}object_why, local_examreview{{/str}}</legend>
+            {{#reasons}}
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="reason" id="examreview-reason-{{value}}" value="{{value}}" required{{#checked}} checked{{/checked}}>
+                <label class="form-check-label" for="examreview-reason-{{value}}">{{name}}</label>
+            </div>
+            {{/reasons}}
+        </fieldset>
+        <label for="examreview-text">{{#str}}object_text, local_examreview{{/str}}</label>
+        <textarea class="form-control" id="examreview-text" name="text" rows="6" maxlength="{{max}}" required aria-describedby="examreview-saved">{{text}}</textarea>
+        <div class="examreview-muted examreview-saved" id="examreview-saved" data-region="examreview-saved" role="status">{{kept}}</div>
+        <div class="examreview-actions">
+            <button type="submit" class="btn btn-primary">{{#str}}object_send, local_examreview{{/str}}</button>
+            <button type="button" class="btn btn-outline-secondary" data-action="copytoclipboard" data-clipboard-target="#examreview-text" data-region="examreview-copy" hidden>{{#str}}object_copy, local_examreview{{/str}}</button>
+        </div>
+        {{#deadline}}<div class="examreview-muted">{{deadline}}</div>{{/deadline}}
+    </form>
+    {{/form}}
+    {{#sent}}
+    <h3 class="examreview-subtitle">{{#str}}object_yours, local_examreview{{/str}}</h3>
+    <p><span class="examreview-badge examreview-case-{{stateclass}}">{{state}}</span></p>
+    <dl class="examreview-facts">
+        <dt>{{#str}}receipt, local_examreview{{/str}}</dt><dd>{{receipt}}</dd>
+        <dt>{{#str}}object_time, local_examreview{{/str}}</dt><dd>{{time}}</dd>
+        <dt>{{#str}}object_reason, local_examreview{{/str}}</dt><dd>{{reason}}</dd>
+    </dl>
+    <blockquote class="examreview-quote">{{{text}}}</blockquote>
+    {{#canwithdraw}}
+    <form method="post" action="cases.php">
+        <input type="hidden" name="id" value="{{cmid}}">
+        <input type="hidden" name="attempt" value="{{attempt}}">
+        <input type="hidden" name="q" value="{{slot}}">
+        <input type="hidden" name="action" value="withdraw">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <button type="submit" class="btn btn-sm btn-outline-secondary" data-modal="confirmation" data-modal-title-str='["withdraw", "local_examreview"]' data-modal-content-str='["{{ask}}", "local_examreview"]' data-modal-yes-button-str='["withdraw", "local_examreview"]'>{{#str}}withdraw, local_examreview{{/str}}</button>
+    </form>
+    {{/canwithdraw}}
+    {{/sent}}
+    {{#closed}}
+    <h3 class="examreview-subtitle">{{title}}</h3>
+    <p>{{text}}</p>
+    <p class="examreview-muted">{{next}}</p>
+    {{/closed}}
+</section>

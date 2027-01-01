@@ -26,6 +26,7 @@
 namespace local_examreview\output;
 
 use local_examreview\local\access;
+use local_examreview\local\case_service;
 use local_examreview\local\exam_view;
 use local_examreview\local\page;
 use local_examreview\local\util;
@@ -36,6 +37,9 @@ use local_examreview\local\util;
 final class exam_page implements \core\output\renderable, \core\output\templatable {
     /** @var \stdClass[] questions of the exam by slot */
     private array $questions;
+
+    /** @var \stdClass[] objections to this attempt by slot */
+    private array $cases;
 
     /** @var int the question on the page, 0 when the filter leaves none */
     public readonly int $slot;
@@ -58,6 +62,7 @@ final class exam_page implements \core\output\renderable, \core\output\templatab
         private readonly bool $lostonly
     ) {
         $this->questions = $view->get_questions();
+        $this->cases = case_service::get_for_attempt($access->get_review(), $view->attempt->get_attemptid());
         $listed = array_keys($this->get_listed());
         $this->slot = in_array($slot, $listed) ? $slot : (int) ($listed[0] ?? 0);
     }
@@ -93,11 +98,15 @@ final class exam_page implements \core\output\renderable, \core\output\templatab
             'lostonly' => $this->lostonly,
             'filterurl' => $this->url($this->slot, !$this->lostonly),
             'allurl' => $this->url(0, false),
+            'casesurl' => $this->shows_cases()
+                ? page::url($this->access, 'cases', ['attempt' => $this->view->attempt->get_attemptid()])->out(false) : '',
+            'casescount' => count($this->cases),
             'watermark' => self::get_watermark(fullname($USER)),
         ];
         if ($this->slot) {
             $data['current'] = [
                 'html' => $this->view->render($this->slot),
+                'panel' => $this->get_panel($output),
                 'position' => get_string('exam_position', 'local_examreview', (object) [
                     'number' => $position + 1, 'of' => count($slots),
                 ]),
@@ -106,6 +115,31 @@ final class exam_page implements \core\output\renderable, \core\output\templatab
             ];
         }
         return $data;
+    }
+
+    /**
+     * Whether the review has objections, or had them.
+     *
+     * @return bool
+     */
+    private function shows_cases(): bool {
+        return $this->access->get_review()->is_on('allowobject') || $this->cases;
+    }
+
+    /**
+     * The objection to the question on the page.
+     *
+     * @param \core\output\renderer_base $output the renderer
+     * @return array|null null when there can be none
+     */
+    private function get_panel(\core\output\renderer_base $output): ?array {
+        $question = $this->questions[$this->slot];
+        if (!$question->real || !$this->shows_cases()) {
+            return null;
+        }
+        $row = $this->view->attempt->get_attempt();
+        $case = $this->cases[$this->slot] ?? null;
+        return (new case_panel($this->access, $row, $this->slot, (string) $question->number, $case))->export_for_template($output);
     }
 
     /**
@@ -140,7 +174,13 @@ final class exam_page implements \core\output\renderable, \core\output\templatab
         if ($marks) {
             $label = get_string($question->lost ? 'exam_questionlost' : 'exam_questionfull', 'local_examreview', $a);
         }
+        $case = $this->cases[$question->slot] ?? null;
+        if ($case) {
+            $state = get_string('case_' . case_panel::get_visible_state($case->state), 'local_examreview');
+            $label = get_string('exam_questioncase', 'local_examreview', (object) ['question' => $label, 'state' => $state]);
+        }
         return [
+            'case' => (bool) $case,
             'number' => $question->real ? $question->number : 'i',
             'marks' => $marks ? $a->mark . '/' . $a->max : '',
             'label' => $label,

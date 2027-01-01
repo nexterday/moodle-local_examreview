@@ -142,8 +142,11 @@ class setup_form extends \moodleform {
         $mform->addElement('advcheckbox', 'allowobject', '', get_string('allowobject', 'local_examreview'));
         $mform->addElement('date_time_selector', 'timeobject', get_string('timeobject', 'local_examreview'), ['optional' => true]);
         $mform->addHelpButton('timeobject', 'timeobject', 'local_examreview');
+        $mform->addElement('advcheckbox', 'allowwhole', '', get_string('allowwhole', 'local_examreview'));
+        $mform->addHelpButton('allowwhole', 'allowwhole', 'local_examreview');
         $mform->hideIf('timeobject', 'allowobject', 'notchecked');
-        foreach (['allowobject', 'timeobject'] as $name) {
+        $mform->hideIf('allowwhole', 'allowobject', 'notchecked');
+        foreach (['allowobject', 'timeobject', 'allowwhole'] as $name) {
             $mform->hideIf($name, 'mode', 'eq', review::MODE_LEARNING);
         }
     }

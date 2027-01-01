@@ -1,0 +1,83 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_examreview/cases
+
+    All objections of a student to one attempt.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "panel": null,
+        "cases": [
+            {
+                "title": "Question 3",
+                "state": "Sent",
+                "stateclass": "submitted",
+                "info": "Receipt 1-7, sent Friday, 10:12",
+                "url": "#",
+                "active": false
+            }
+        ],
+        "nocases": false,
+        "canobject": true,
+        "deadline": "Objections until Friday, 18:00",
+        "closed": "",
+        "questions": [
+            {
+                "number": "3",
+                "url": "#",
+                "active": false,
+                "has": true
+            }
+        ],
+        "wholeurl": "#",
+        "examurl": "#",
+        "quizurl": "#"
+    }
+}}
+<div class="examreview-headrow">
+    <h2 class="examreview-title">{{#str}}mycases, local_examreview{{/str}}</h2>
+    {{#examurl}}<a class="btn btn-outline-secondary" href="{{examurl}}">{{#str}}card_look, local_examreview{{/str}}</a>{{/examurl}}
+    {{^examurl}}<a class="btn btn-outline-secondary" href="{{quizurl}}">{{#str}}backtoquiz, local_examreview{{/str}}</a>{{/examurl}}
+</div>
+{{#deadline}}<p>{{deadline}}</p>{{/deadline}}
+{{#closed}}<p>{{closed}}</p>{{/closed}}
+<div class="examreview-two">
+    <div class="examreview-main">
+        {{#nocases}}<div class="examreview-empty"><p>{{#str}}mycases_none, local_examreview{{/str}}</p></div>{{/nocases}}
+        {{#cases}}
+        <div class="examreview-card examreview-row{{#active}} examreview-caseactive{{/active}}">
+            <div>
+                <strong>{{title}}</strong> <span class="examreview-badge examreview-case-{{stateclass}}">{{state}}</span>
+                <div class="examreview-muted">{{info}}</div>
+            </div>
+            <a class="btn btn-sm btn-outline-secondary" href="{{url}}"{{#active}} aria-current="true"{{/active}}>{{#str}}mycases_open, local_examreview{{/str}}<span class="visually-hidden"> {{title}}</span></a>
+        </div>
+        {{/cases}}
+        {{#canobject}}
+        <h3 class="examreview-subtitle">{{#str}}mycases_new, local_examreview{{/str}}</h3>
+        <nav class="examreview-questions" aria-label="{{#str}}questions, local_examreview{{/str}}">
+            {{#questions}}<a class="examreview-q{{#has}} examreview-q-case{{/has}}{{#active}} examreview-q-active{{/active}}" href="{{url}}" aria-label="{{#str}}exam_question, local_examreview, {{number}}{{/str}}"{{#active}} aria-current="true"{{/active}}><span>{{number}}</span></a>{{/questions}}
+        </nav>
+        {{#wholeurl}}<p><a href="{{wholeurl}}">{{#str}}object_whole, local_examreview{{/str}}</a></p>{{/wholeurl}}
+        {{/canobject}}
+    </div>
+    {{#panel}}<div class="examreview-side">{{> local_examreview/case_panel }}</div>{{/panel}}
+</div>

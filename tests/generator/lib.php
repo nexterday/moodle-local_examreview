@@ -45,7 +45,7 @@ class local_examreview_generator extends component_generator_base {
         $generator = $this->datagenerator;
         $course ??= $generator->create_course();
         $record = $quiz + [
-            'course' => $course->id, 'name' => 'Biology 101, final exam', 'grade' => 10, 'sumgrades' => count($types),
+            'course' => $course->id, 'name' => 'Physics 101, final exam', 'grade' => 10, 'sumgrades' => count($types),
             'preferredbehaviour' => 'deferredfeedback', 'timeclose' => \core\di::get(\core\clock::class)->time() - HOURSECS,
         ] + array_fill_keys(self::DOORS, 0);
         $instance = $generator->get_plugin_generator('mod_quiz')->create_instance($record);
@@ -96,6 +96,34 @@ class local_examreview_generator extends component_generator_base {
         $quizzes->submit_responses($attempt->id, $answers, false, true);
         \core\session\manager::set_user($before);
         return \mod_quiz\quiz_attempt::create($attempt->id);
+    }
+
+    /**
+     * An objection that was sent by the student who has written the attempt.
+     *
+     * @param array|stdClass $record quizid, userid, slot (0 for the whole exam), reason, text, draft (only saved)
+     * @return stdClass the case
+     */
+    public function create_objection(array|stdClass $record): stdClass {
+        global $DB, $USER;
+        $record = (array) $record + [
+            'slot' => 1, 'reason' => 'wrongmark', 'text' => 'My answer is the same as the one in the book.',
+        ];
+        $before = $USER;
+        \core\session\manager::set_user(core_user::get_user($record['userid'], '*', MUST_EXIST));
+        $cm = get_coursemodule_from_instance('quiz', $record['quizid'], 0, false, MUST_EXIST);
+        $access = \local_examreview\local\access::from_cm((int) $cm->id);
+        $attempts = $access->get_attempts((int) $record['userid']);
+        $attemptid = (int) ($record['attemptid'] ?? reset($attempts)->id);
+        $data = [$access, $attemptid, (int) $record['slot'], $record['reason'], $record['text']];
+        if (!empty($record['draft'])) {
+            \local_examreview\local\case_service::save_draft(...$data, revision: 0);
+        } else {
+            \local_examreview\local\case_service::submit(...$data);
+        }
+        \core\session\manager::set_user($before);
+        $find = ['attemptid' => $attemptid, 'slot' => (int) $record['slot']];
+        return $DB->get_record('local_examreview_case', $find, '*', MUST_EXIST);
     }
 
     /**

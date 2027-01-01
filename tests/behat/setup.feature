@@ -9,25 +9,25 @@ Feature: Set up and publish a review
       | enabled | 1 | local_examreview |
     And the following "courses" exist:
       | fullname           | shortname |
-      | Biology & Genetics | BIO       |
+      | Physics & Computing | PHY      |
     And the following "users" exist:
       | username | firstname | lastname |
       | alex     | Alex      | Weber    |
       | mia      | Mia       | Keller   |
     And the following "course enrolments" exist:
       | user | course | role           |
-      | alex | BIO    | editingteacher |
-      | mia  | BIO    | student        |
+      | alex | PHY    | editingteacher |
+      | mia  | PHY    | student        |
     And the following "activities" exist:
       | activity | name       | course | idnumber | preferredbehaviour |
-      | quiz     | Final exam | BIO    | exam     | deferredfeedback   |
+      | quiz     | Final exam | PHY    | exam     | deferredfeedback   |
     And the following "question categories" exist:
       | contextlevel    | reference | name |
       | Activity module | exam      | Exam |
     And the following "questions" exist:
       | questioncategory | qtype     | name   | questiontext                       |
-      | Exam             | truefalse | First  | Plants have cells with cell walls. |
-      | Exam             | truefalse | Second | Humans have 48 chromosomes.        |
+      | Exam             | truefalse | First  | Force is mass times acceleration.  |
+      | Exam             | truefalse | Second | Sound travels faster than light.   |
     And quiz "Final exam" contains the following questions:
       | question | page |
       | First    | 1    |

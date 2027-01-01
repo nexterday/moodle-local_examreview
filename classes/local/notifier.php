@@ -128,6 +128,10 @@ final class notifier {
         }
         self::as_reader($user, $access, function () use ($access, $user, $userid, $kind, $data) {
             $names = self::get_names($access);
+            if (!empty($data->caseid)) {
+                self::send_case($access, $user, $kind, $names, (int) $data->caseid);
+                return;
+            }
             $lines = array_merge(
                 [get_string('msg_' . $kind, 'local_examreview', $names)],
                 self::get_lines($access, $userid, $kind, $data)
@@ -135,6 +139,37 @@ final class notifier {
             $url = new \moodle_url('/local/examreview/view.php', ['id' => $access->cm->id]);
             self::deliver($user, $kind, $names, $lines, $url, $access);
         });
+    }
+
+    /**
+     * Sends a message about an objection to the student. It never holds the text, a mark or the decision.
+     *
+     * @param access $access the quiz and its review
+     * @param \stdClass $user the student
+     * @param string $kind what it is about
+     * @param \stdClass $names quiz and course
+     * @param int $caseid the objection
+     */
+    private static function send_case(access $access, \stdClass $user, string $kind, \stdClass $names, int $caseid): void {
+        global $DB;
+        $find = ['id' => $caseid, 'userid' => $user->id, 'reviewid' => $access->get_review()->get_id()];
+        $case = $DB->get_record('local_examreview_case', $find);
+        if (!$case || in_array($case->state, case_service::WRITABLE)) {
+            // Taken back before the message was sent.
+            return;
+        }
+        $number = $case->slot ? $access->get_attempt((int) $case->attemptid)->get_question_number((int) $case->slot) : '';
+        $lines = [
+            get_string('msg_' . $kind, 'local_examreview', $names),
+            $case->slot ? get_string('exam_question', 'local_examreview', $number) : get_string('wholeexam', 'local_examreview'),
+            get_string('case_info', 'local_examreview', (object) [
+                'receipt' => $case->receipt, 'time' => util::date((int) $case->timesubmitted),
+            ]),
+        ];
+        $url = new \moodle_url('/local/examreview/cases.php', [
+            'id' => $access->cm->id, 'attempt' => $case->attemptid, 'q' => $case->slot,
+        ]);
+        self::deliver($user, $kind, $names, $lines, $url, $access, 'caseupdate');
     }
 
     /**
