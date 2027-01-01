@@ -28,6 +28,7 @@ namespace local_examreview\output;
 use local_examreview\local\access;
 use local_examreview\local\case_list;
 use local_examreview\local\case_service;
+use local_examreview\local\correction_service;
 use local_examreview\local\desk_service;
 use local_examreview\local\page;
 use local_examreview\local\reply_service;
@@ -180,6 +181,7 @@ final class desk_page implements \core\output\renderable, \core\output\templatab
             $groups[(int) $case->entryid][$case->id] = $case;
         }
         $cards = [];
+        $correct = correction_service::can($this->access) && !$this->access->get_review()->is_final();
         foreach ($groups as $entryid => $cases) {
             $open = array_filter($cases, fn($case) => in_array($case->state, case_list::OPEN));
             $first = $open ? reset($open) : null;
@@ -189,6 +191,7 @@ final class desk_page implements \core\output\renderable, \core\output\templatab
                 'facts' => $this->get_facts($cases, $answers),
                 'url' => page::url($this->access, 'desk', ['filter' => $this->filter, 'q' => $entryid])->out(false),
                 'firsturl' => $first ? page::url($this->access, 'case', ['case' => $first->id])->out(false) : '',
+                'correcturl' => $entryid && $correct ? page::url($this->access, 'correct', ['q' => $entryid])->out(false) : '',
                 'size' => count($cases),
             ];
         }

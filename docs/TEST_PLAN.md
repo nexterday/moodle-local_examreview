@@ -85,3 +85,12 @@ A single test: `vendor/bin/phpunit --filter test_mark_survives_regrade local/exa
 - [ ] **TP-46 Separate groups.** As a tutor with one group, open "Objections", change the number of the case in the address, read the daily message. Expected: only the own group in lists, counts and messages. A tutor without a group sees none. Automatic: `desk_test`.
 - [ ] **TP-47 Without names.** Hide names from staff. Expected: receipt numbers in the list, on the page of the objection and in its history, until the decision is released. Automatic: `desk_test`.
 - [ ] **TP-48 Complete.** After the deadline, settle the last objection and press "Complete". Expected: possible only when nothing is open or held back; afterwards nothing can be changed. Automatic: `desk_test`.
+
+### Correcting a question for everybody
+
+- [ ] **TP-49 Full marks for all.** Open "Correct a question", choose a question, keep "Full marks for everybody", give a reason, press "Show the effect", compare the numbers with the gradebook export, press "Correct now", run cron. Expected: everybody has full marks for it, also without an answer; everybody whose mark rose gets one message; open objections to it are answered. Automatic: `correction_test`, `correct.feature`.
+- [ ] **TP-50 Some answers.** Give full marks for one wrong answer. Expected: only attempts with exactly this answer change. Automatic: `correction_test`.
+- [ ] **TP-51 More marks.** Add 0.5 twice. Expected: nobody is above the maximum, the second time nothing would change. Automatic: `correction_test`.
+- [ ] **TP-52 Changed in between.** Look at the effect, change a mark in the quiz in a second tab, press "Correct now". Expected: nothing starts, the new numbers appear. Change a mark after the start and before cron: this one stays and is listed with its reason. Automatic: `correction_test`.
+- [ ] **TP-53 Take back.** Take a correction back after one mark was changed by hand. Expected: all others are as before, this one stays and is listed; objections that were answered by the correction are open again. Automatic: `correction_test`, `correct.feature`.
+- [ ] **TP-54 Who can correct.** Open the page as a tutor, and as a teacher of one group with separate groups. Expected: no permission. Take the right away between start and cron. Expected: nothing changes. Automatic: `correction_test`.
