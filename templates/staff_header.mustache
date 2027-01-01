@@ -1,0 +1,74 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_examreview/staff_header
+
+    Head of the pages for staff: pages, state and next step.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "hastabs": true,
+        "tabs": [
+            {
+                "name": "Set up",
+                "url": "#",
+                "active": true
+            },
+            {
+                "name": "Own dates",
+                "url": "#",
+                "active": false
+            }
+        ],
+        "state": "Draft",
+        "stateclass": "draft",
+        "dates": "Monday to Friday",
+        "next": {
+            "text": "Publish the review",
+            "url": "#examreview-check",
+            "urgent": false
+        }
+    }
+}}
+<div class="examreview-head">
+    <div class="examreview-headrow">
+        <h2 class="examreview-title">{{#str}}pluginname, local_examreview{{/str}}</h2>
+        <div class="examreview-state">
+            <span class="examreview-badge examreview-badge-{{stateclass}}">{{state}}</span>
+            {{#dates}}<span class="examreview-dates">{{dates}}</span>{{/dates}}
+        </div>
+    </div>
+    {{#next}}
+    <p class="examreview-next{{#urgent}} examreview-next-urgent{{/urgent}}">
+        <i class="fa fa-arrow-right" aria-hidden="true"></i>
+        <strong>{{#url}}{{#str}}next, local_examreview{{/str}}{{/url}}{{^url}}{{#str}}now, local_examreview{{/str}}{{/url}}</strong>
+        {{#url}}<a href="{{url}}">{{text}}</a>{{/url}}{{^url}}<span>{{text}}</span>{{/url}}
+    </p>
+    {{/next}}
+    {{#hastabs}}
+    <nav aria-label="{{#str}}pluginname, local_examreview{{/str}}">
+        <ul class="nav nav-tabs examreview-tabs">
+            {{#tabs}}
+            <li class="nav-item"><a class="nav-link{{#active}} active{{/active}}" href="{{url}}"{{#active}} aria-current="page"{{/active}}>{{name}}</a></li>
+            {{/tabs}}
+        </ul>
+    </nav>
+    {{/hastabs}}
+</div>

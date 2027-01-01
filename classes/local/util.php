@@ -132,15 +132,42 @@ final class util {
      * @return string
      */
     public static function date(int $time): string {
-        if (!$time) {
-            return get_string('nodate', 'local_examreview');
-        }
-        $text = userdate($time, get_string('strftimedaydatetime', 'langconfig'));
+        return $time ? self::plain_date($time) . self::zone() : self::plain_date($time);
+    }
+
+    /**
+     * Two dates as "from ... to ...", with the time zone once.
+     *
+     * @param int $open the first
+     * @param int $close the second
+     * @return string
+     */
+    public static function span(int $open, int $close): string {
+        $dates = (object) ['open' => self::plain_date($open), 'close' => self::plain_date($close)];
+        return get_string('fromto', 'local_examreview', $dates) . self::zone();
+    }
+
+    /**
+     * A date in full.
+     *
+     * @param int $time the time
+     * @return string
+     */
+    private static function plain_date(int $time): string {
+        return $time ? userdate($time, get_string('strftimedaydatetime', 'langconfig')) : get_string('nodate', 'local_examreview');
+    }
+
+    /**
+     * Time zone of the reader in brackets, when it is not the one of the site.
+     *
+     * @return string
+     */
+    private static function zone(): string {
         $zone = \core_date::get_user_timezone();
         if ($zone !== \core_date::get_server_timezone()) {
-            $text .= ' (' . \core_date::get_localised_timezone($zone) . ')';
+            return ' (' . \core_date::get_localised_timezone($zone) . ')';
         }
-        return $text;
+        return '';
     }
 
     /**

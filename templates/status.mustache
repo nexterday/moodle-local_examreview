@@ -1,0 +1,55 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_examreview/status
+
+    Why a student cannot see the exam now, and what to do.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "title": "Your exam can be seen from Monday, 10:00",
+        "text": "Come back then.",
+        "hasfacts": true,
+        "facts": [
+            {
+                "name": "Opens",
+                "value": "Monday, 10:00"
+            }
+        ],
+        "instructions": "Bring your student card.",
+        "backurl": "#"
+    }
+}}
+<div class="examreview-status">
+    <div class="examreview-card">
+        <h2 class="examreview-subtitle"><i class="fa fa-clock" aria-hidden="true"></i> {{title}}</h2>
+        <p>{{text}}</p>
+        {{#hasfacts}}
+        <dl class="examreview-facts">
+            {{#facts}}
+            <dt>{{name}}</dt>
+            <dd>{{value}}</dd>
+            {{/facts}}
+        </dl>
+        {{/hasfacts}}
+        {{#instructions}}<p>{{{instructions}}}</p>{{/instructions}}
+        <a class="btn btn-outline-secondary" href="{{backurl}}">{{#str}}backtocourse, local_examreview{{/str}}</a>
+    </div>
+</div>

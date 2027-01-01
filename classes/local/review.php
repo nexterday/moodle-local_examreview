@@ -37,6 +37,9 @@ final class review {
     /** @var string Students try their wrong answers again. */
     public const MODE_LEARNING = 'learning';
 
+    /** @var string[] Kinds of review that can be chosen. */
+    public const MODES = [self::MODE_FORMAL];
+
     /** @var string Being set up, nobody but staff sees it. */
     public const DRAFT = 'draft';
 

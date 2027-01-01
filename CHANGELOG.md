@@ -8,4 +8,7 @@ All notable changes to this project are written down here. The format follows [K
 
 - Tables, rights, site settings and events of the plugin.
 - A record of each review whose rows are linked by a hash.
+- Setting up a review with ready-made settings, a live preview and a check before publishing.
+- The marked exam for students: questions as chips with marks, lost marks only, time left.
+- Own dates for people and groups, messages and a reminder before the end.
 - A test data generator, and tests for the parts of Moodle the plugin is built on.

@@ -1,0 +1,112 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_examreview/exam
+
+    The marked exam of a student.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "student": "Mia Keller",
+        "quizurl": "#",
+        "haslimit": true,
+        "secondsleft": 1440,
+        "endtext": "Open until Friday, 18:00",
+        "instructions": "",
+        "total": {
+            "mark": "71.5",
+            "max": "90",
+            "grade": "Grade 7.94 of 10"
+        },
+        "attempts": [],
+        "canfilter": true,
+        "lostonly": false,
+        "filterurl": "#",
+        "allurl": "#",
+        "nolost": false,
+        "questions": [
+            {
+                "number": "1",
+                "marks": "2/4",
+                "label": "Question 1, 2 of 4 marks",
+                "lost": true,
+                "active": true,
+                "url": "#"
+            }
+        ],
+        "watermark": "data:,",
+        "current": {
+            "html": "<p>Question</p>",
+            "position": "1 of 20",
+            "previous": "",
+            "next": "#"
+        }
+    }
+}}
+<div class="examreview-exam" data-region="examreview-exam">
+    <div class="examreview-card examreview-examhead">
+        <div>
+            <h2 class="examreview-title">{{student}}</h2>
+            <div class="examreview-muted">{{endtext}}</div>
+        </div>
+        <div class="examreview-headfacts">
+            {{#haslimit}}<span class="examreview-time" data-region="examreview-time" data-seconds="{{secondsleft}}" hidden><i class="fa fa-clock" aria-hidden="true"></i> <span data-region="examreview-timetext"></span></span>{{/haslimit}}
+            {{#total}}<span class="examreview-total"><span class="examreview-big">{{mark}}</span> / {{max}}{{#grade}}<span class="examreview-muted examreview-grade">{{grade}}</span>{{/grade}}</span>{{/total}}
+        </div>
+    </div>
+    {{#instructions}}<p class="examreview-instructions">{{{instructions}}}</p>{{/instructions}}
+    {{#attempts.0}}
+    <nav class="examreview-attempts" aria-label="{{#str}}attempts, local_examreview{{/str}}">
+        {{#attempts}}<a class="btn btn-sm {{#active}}btn-secondary{{/active}}{{^active}}btn-outline-secondary{{/active}}" href="{{url}}"{{#active}} aria-current="page"{{/active}}>{{#str}}attempt, local_examreview, {{number}}{{/str}}</a>{{/attempts}}
+    </nav>
+    {{/attempts.0}}
+    <div class="examreview-bar">
+        <nav class="examreview-questions" aria-label="{{#str}}questions, local_examreview{{/str}}" data-region="examreview-questions">
+            {{#questions}}<a class="examreview-q{{#lost}} examreview-q-lost{{/lost}}{{#active}} examreview-q-active{{/active}}" href="{{url}}" aria-label="{{label}}"{{#active}} aria-current="true"{{/active}}><span>{{number}}</span>{{#marks}}<small>{{marks}}</small>{{/marks}}</a>{{/questions}}
+        </nav>
+        {{#canfilter}}<a class="btn btn-sm {{#lostonly}}btn-warning{{/lostonly}}{{^lostonly}}btn-outline-secondary{{/lostonly}} examreview-filter" href="{{filterurl}}">{{#lostonly}}{{#str}}exam_all, local_examreview{{/str}}{{/lostonly}}{{^lostonly}}{{#str}}exam_lostonly, local_examreview{{/str}}{{/lostonly}}</a>{{/canfilter}}
+    </div>
+    {{#nolost}}
+    <div class="examreview-empty">
+        <p>{{#str}}exam_nolost, local_examreview{{/str}}</p>
+        <a href="{{allurl}}">{{#str}}exam_all, local_examreview{{/str}}</a>
+    </div>
+    {{/nolost}}
+    {{#current}}
+    <div class="examreview-two">
+        <div class="examreview-main">
+            <div class="examreview-question">
+                {{{html}}}
+                <div class="examreview-watermark" style="background-image: url('{{watermark}}')" aria-hidden="true"></div>
+            </div>
+            <nav class="examreview-steps" aria-label="{{#str}}steps, local_examreview{{/str}}">
+                {{#previous}}<a class="btn btn-outline-secondary" href="{{previous}}"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{#str}}previous, local_examreview{{/str}}</a>{{/previous}}
+                <span class="examreview-muted">{{position}}</span>
+                {{#next}}<a class="btn btn-primary" href="{{next}}">{{#str}}nextquestion, local_examreview{{/str}} <i class="fa fa-arrow-right" aria-hidden="true"></i></a>{{/next}}
+            </nav>
+        </div>
+    </div>
+    {{/current}}
+</div>
+<div class="examreview-card examreview-timeup" data-region="examreview-timeup" role="alert" hidden>
+    <div class="examreview-cardtitle">{{#str}}timeup, local_examreview{{/str}}</div>
+    <p>{{#str}}timeup_next, local_examreview{{/str}}</p>
+    <a class="btn btn-outline-secondary" href="{{quizurl}}">{{#str}}backtoquiz, local_examreview{{/str}}</a>
+</div>
