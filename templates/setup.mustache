@@ -1,0 +1,146 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_examreview/setup
+
+    Presets, settings, preview and check of a review.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "cmid": 1,
+        "sesskey": "abc",
+        "form": "<p>Form</p>",
+        "haspresets": true,
+        "presets": [
+            {
+                "name": "Open book of results",
+                "text": "Everything online",
+                "icon": "fa-book-open",
+                "values": "{}",
+                "url": "#"
+            }
+        ],
+        "saved": true,
+        "checks": [
+            {
+                "text": "Everybody has handed in.",
+                "level": "ok",
+                "levelname": "Done",
+                "icon": "fa-circle-check",
+                "url": "",
+                "action": "",
+                "button": "",
+                "cmid": 1,
+                "sesskey": "abc"
+            }
+        ],
+        "canpublish": true,
+        "blocked": false,
+        "published": false,
+        "canwithdraw": false,
+        "candelete": true,
+        "final": false,
+        "preview": {
+            "quiz": "Biology 101",
+            "marks": true,
+            "maxonly": false,
+            "showmarks": true,
+            "showcorrectness": true,
+            "showrightanswer": true,
+            "showfeedback": true,
+            "showgeneral": true,
+            "showcomment": true,
+            "showhistory": false,
+            "showtotal": true,
+            "allowobject": true
+        }
+    }
+}}
+<div class="examreview-setup" data-region="examreview-setup">
+    {{#final}}<div class="examreview-empty"><p>{{#str}}finalinfo, local_examreview{{/str}}</p></div>{{/final}}
+    {{#haspresets}}
+    <h3 class="examreview-subtitle">{{#str}}presets, local_examreview{{/str}}</h3>
+    <div class="examreview-presets">
+        {{#presets}}
+        <a class="examreview-preset" href="{{url}}" role="button" data-preset="{{values}}">
+            <i class="fa {{icon}}" aria-hidden="true"></i>
+            <strong>{{name}}</strong>
+            <span>{{text}}</span>
+        </a>
+        {{/presets}}
+    </div>
+    <p class="examreview-muted" data-region="examreview-presetnote" aria-live="polite"></p>
+    {{/haspresets}}
+    <div class="examreview-two examreview-two-wide">
+        <div class="examreview-main" id="examreview-form">{{{form}}}</div>
+        <div class="examreview-side">
+            <section class="examreview-card" id="examreview-check">
+                <h3 class="examreview-subtitle">{{^published}}{{#str}}check, local_examreview{{/str}}{{/published}}{{#published}}{{#str}}check_published, local_examreview{{/str}}{{/published}}</h3>
+                {{^saved}}<p>{{#str}}check_first, local_examreview{{/str}}</p>{{/saved}}
+                <ul class="examreview-checks">
+                    {{#checks}}
+                    <li class="examreview-check-{{level}}">
+                        <i class="fa {{icon}}" aria-hidden="true"></i>
+                        <div>
+                            <span class="visually-hidden">{{levelname}}:</span> {{text}}
+                            {{#url}}<a href="{{url}}">{{#str}}solve, local_examreview{{/str}}</a>{{/url}}
+                            {{#action}}
+                            <form method="post" action="setup.php">
+                                <input type="hidden" name="id" value="{{cmid}}">
+                                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                                <input type="hidden" name="action" value="{{action}}">
+                                <button type="submit" class="btn btn-sm btn-primary">{{button}}</button>
+                            </form>
+                            {{/action}}
+                        </div>
+                    </li>
+                    {{/checks}}
+                </ul>
+                {{#blocked}}<p class="examreview-muted">{{#str}}check_blocked, local_examreview{{/str}}</p>{{/blocked}}
+                {{#canpublish}}
+                <form method="post" action="setup.php">
+                    <input type="hidden" name="id" value="{{cmid}}">
+                    <input type="hidden" name="sesskey" value="{{sesskey}}">
+                    <input type="hidden" name="action" value="publish">
+                    <button type="submit" class="btn btn-primary">{{#str}}action_publish, local_examreview{{/str}}</button>
+                </form>
+                {{/canpublish}}
+                {{#published}}<p><i class="fa fa-bullhorn" aria-hidden="true"></i> {{#str}}publishedinfo, local_examreview{{/str}}</p>{{/published}}
+                {{#canwithdraw}}
+                <form method="post" action="setup.php">
+                    <input type="hidden" name="id" value="{{cmid}}">
+                    <input type="hidden" name="sesskey" value="{{sesskey}}">
+                    <input type="hidden" name="action" value="withdraw">
+                    <button type="submit" class="btn btn-outline-secondary">{{#str}}action_withdraw, local_examreview{{/str}}</button>
+                </form>
+                {{/canwithdraw}}
+                {{#candelete}}
+                <form method="post" action="setup.php">
+                    <input type="hidden" name="id" value="{{cmid}}">
+                    <input type="hidden" name="sesskey" value="{{sesskey}}">
+                    <input type="hidden" name="action" value="delete">
+                    <button type="submit" class="btn btn-link examreview-delete">{{#str}}action_delete, local_examreview{{/str}}</button>
+                </form>
+                {{/candelete}}
+            </section>
+            {{#preview}}{{> local_examreview/preview }}{{/preview}}
+        </div>
+    </div>
+</div>
