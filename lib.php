@@ -92,8 +92,14 @@ function local_examreview_extend_settings_navigation(settings_navigation $settin
         return;
     }
     // Runs on every page of a quiz, also during an attempt: no query, and nothing for students.
+    $url = null;
     if (has_capability('local/examreview:manage', $context)) {
         $url = new moodle_url('/local/examreview/setup.php', ['id' => $PAGE->cm->id]);
+    } else if (has_any_capability(['local/examreview:supervise', 'local/examreview:viewcases'], $context)) {
+        // Staff who do not set up the review get the first page that is theirs, if the review has one.
+        $url = \local_examreview\output\staff_header::get_first_url(access::from_cm((int) $PAGE->cm->id));
+    }
+    if ($url) {
         $node->add(get_string('pluginname', 'local_examreview'), $url, navigation_node::TYPE_SETTING, null, 'local_examreview');
     }
 }

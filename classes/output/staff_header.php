@@ -69,16 +69,31 @@ final class staff_header implements \core\output\renderable, \core\output\templa
     }
 
     /**
+     * The first page of a review the present person can open.
+     *
+     * @param access $access the quiz and its review
+     * @return \moodle_url|null
+     */
+    public static function get_first_url(access $access): ?\moodle_url {
+        $tabs = (new self($access, ''))->get_tabs();
+        return $tabs ? new \moodle_url($tabs[0]['url']) : null;
+    }
+
+    /**
      * The pages the present person can open.
      *
      * @return array[]
      */
     private function get_tabs(): array {
+        $review = $this->access->review;
         $pages = ['setup' => ['manage'], 'windows' => ['manage']];
+        if ($review && ($review->is_on('usecode') || $review->is_on('usebooking') || $review->is_on('maxminutes'))) {
+            $pages['room'] = ['manage', 'supervise'];
+        }
         $tabs = [];
         foreach ($pages as $script => $rights) {
             $can = array_filter($rights, fn($right) => $this->access->can($right));
-            if ($can && ($script === 'setup' || $this->access->review)) {
+            if ($can && ($script === 'setup' || $review)) {
                 $tabs[] = [
                     'name' => get_string('tab_' . $script, 'local_examreview'),
                     'url' => page::url($this->access, $script)->out(false),

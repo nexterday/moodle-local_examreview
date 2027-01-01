@@ -55,6 +55,11 @@ class window_form extends \moodleform {
             $mform->addElement('date_time_selector', $name, get_string($name, 'local_examreview'));
             $mform->setDefault($name, $this->_customdata['defaults'][$name]);
         }
+        if (!empty($this->_customdata['defaults']['maxminutes'])) {
+            $mform->addElement('text', 'maxminutes', get_string('maxminutes', 'local_examreview'), ['size' => 5]);
+            $mform->setType('maxminutes', PARAM_INT);
+            $mform->setDefault('maxminutes', $this->_customdata['defaults']['maxminutes']);
+        }
         $mform->addElement('text', 'reason', get_string('ownreason', 'local_examreview'), ['size' => 40, 'maxlength' => 255]);
         $mform->setType('reason', PARAM_RAW_TRIMMED);
         $mform->addHelpButton('reason', 'ownreason', 'local_examreview');
@@ -64,6 +69,9 @@ class window_form extends \moodleform {
     #[\Override]
     public function validation($data, $files) {
         $errors = parent::validation($data, $files) + setup_form::check_dates($data);
+        if (isset($data['maxminutes']) && ((int) $data['maxminutes'] < 1 || (int) $data['maxminutes'] > DAYMINS)) {
+            $errors['maxminutes'] = get_string('error_number', 'local_examreview', DAYMINS);
+        }
         if ($data['who'] === 'user' && empty($data['userid'])) {
             $errors['userid'] = get_string('error_person', 'local_examreview');
         }

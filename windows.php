@@ -50,6 +50,7 @@ $defaults = [
     'timeopen' => $review->get_int('timeopen') ?: util::now() + DAYSECS,
     'timeclose' => $review->get_int('timeclose') ?: util::now() + 2 * DAYSECS,
     'timeobject' => $review->get_object_deadline() ?: util::now() + 2 * DAYSECS,
+    'maxminutes' => $review->get_int('maxminutes'),
 ];
 $form = new window_form($url, [
     'cmid' => $id, 'people' => window_service::get_people($access), 'groups' => window_service::get_groups($access),

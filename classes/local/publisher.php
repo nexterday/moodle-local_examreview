@@ -93,7 +93,7 @@ final class publisher {
         if ($before->is_published()) {
             unset($changes['mode']);
         }
-        $after = review_repository::save($before, $changes, $revision);
+        $after = room::ensure_code(review_repository::save($before, $changes, $revision));
         if (!$before->get_id()) {
             record::add($after, 'created');
             return $after;

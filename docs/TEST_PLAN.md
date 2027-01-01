@@ -45,3 +45,15 @@ A single test: `vendor/bin/phpunit --filter test_mark_survives_regrade local/exa
 - [ ] **TP-15 Reminder.** Let the review end within a day; one student has looked already, one has own dates. Expected: only those who have not looked are reminded, once, before their own end. Automatic: `publish_test`.
 - [ ] **TP-16 Phone.** Look at a matching question and an essay at 390 pixels, in light and dark mode. Expected: nothing wider than the screen, the present question is in sight in the row of chips.
 - [ ] **TP-17 Names with special characters.** Course "A & B", quiz "x < y", person `<b>Ann</b>`. Expected: shown as written on the page, in the message and in the pattern.
+
+### Review in a room
+
+- [ ] **TP-18 Code of the room.** Switch the code on, open the exam as a student, type a wrong code, then the right one in small letters with a space. Open the same page in a second browser. Expected: the wrong one is refused, the right one opens the exam, the second browser asks again. Automatic: `room_test`, `room.feature`.
+- [ ] **TP-19 New code.** Press "Make a new code" while a student looks at the exam. Expected: the next click of the student asks for the new code, and the address of a picture from before shows nothing. Automatic: `room_test`.
+- [ ] **TP-20 Guessing.** Type ten wrong codes, then the right one. Expected: refused for a quarter of an hour. Automatic: `room_test`.
+- [ ] **TP-21 Network.** Allow only a range you are not in. Expected: the page says that this computer is not in the room; the review data holds the range and never the address of a person. Automatic: `room_test`.
+- [ ] **TP-22 Time limit.** Allow 30 minutes, look at the exam, wait or move the first look back in the database. Expected: the clock counts from the first look, then the exam is gone; own dates with more minutes open it again. Automatic: `room_test`.
+- [ ] **TP-23 Last place.** Two students book the last place at the same moment. Expected: one gets it, the other one reads that the time is full. Automatic: `room_test` (one after the other).
+- [ ] **TP-24 Missed time.** Book a time, do not come. Expected: another time can be booked; somebody who has looked at the exam cannot book again. Automatic: `room_test`.
+- [ ] **TP-25 Changed time.** Change the room of a booked time, then delete it. Expected: one message each; more places alone send none. Automatic: `room_test`.
+- [ ] **TP-26 Supervisor.** Open "Room" as a teacher without the right to edit, with one group in separate groups. Expected: code and own group only, no buttons to change times. Automatic: `room_test`.

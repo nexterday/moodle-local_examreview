@@ -77,13 +77,13 @@ final class exam_page implements \core\output\renderable, \core\output\templatab
         $listed = $this->get_listed();
         $slots = array_keys($listed);
         $position = array_search($this->slot, $slots);
-        $window = $this->access->get_window((int) $USER->id);
+        $end = $this->access->get_end((int) $USER->id);
         $data = [
             'student' => fullname($USER),
             'quizurl' => (new \moodle_url('/mod/quiz/view.php', ['id' => $this->access->cm->id]))->out(false),
-            'secondsleft' => $window->timeclose ? max(0, $window->timeclose - util::now()) : 0,
-            'haslimit' => (bool) $window->timeclose,
-            'endtext' => get_string('exam_until', 'local_examreview', util::date($window->timeclose)),
+            'secondsleft' => $end ? max(0, $end - util::now()) : 0,
+            'haslimit' => (bool) $end,
+            'endtext' => get_string('exam_until', 'local_examreview', util::date($end)),
             'instructions' => util::text_html($this->access->get_review()->record->instructions),
             'total' => $this->get_total(),
             'attempts' => $this->get_attempts(),

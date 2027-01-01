@@ -1,0 +1,74 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_examreview/book
+
+    Times a student can choose.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "empty": false,
+        "backurl": "#",
+        "rows": [
+            {
+                "slot": 1,
+                "dates": "Monday, 10:00 to Monday, 11:00",
+                "room": "F 30",
+                "mine": false,
+                "canbook": true,
+                "full": false,
+                "free": "12 places free",
+                "cmid": 1,
+                "sesskey": "abc"
+            }
+        ]
+    }
+}}
+<h2 class="examreview-title">{{#str}}book_title, local_examreview{{/str}}</h2>
+<p>{{#str}}book_desc, local_examreview{{/str}}</p>
+{{#empty}}<div class="examreview-empty"><p>{{#str}}book_empty, local_examreview{{/str}}</p></div>{{/empty}}
+{{#rows}}
+<div class="examreview-card examreview-row">
+    <div>
+        <strong>{{dates}}</strong>
+        {{#mine}}<span class="examreview-badge examreview-badge-open">{{#str}}slot_mine, local_examreview{{/str}}</span>{{/mine}}
+        {{#room}}<div>{{room}}</div>{{/room}}
+        <div class="examreview-muted">{{#full}}{{#str}}slot_full, local_examreview{{/str}}{{/full}}{{^full}}{{free}}{{/full}}</div>
+    </div>
+    {{#canbook}}
+    <form method="post" action="book.php">
+        <input type="hidden" name="id" value="{{cmid}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="action" value="book">
+        <input type="hidden" name="slot" value="{{slot}}">
+        <button type="submit" class="btn btn-primary">{{#str}}slot_book, local_examreview{{/str}}<span class="visually-hidden"> {{dates}}</span></button>
+    </form>
+    {{/canbook}}
+    {{#mine}}
+    <form method="post" action="book.php">
+        <input type="hidden" name="id" value="{{cmid}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="action" value="cancel">
+        <button type="submit" class="btn btn-outline-secondary">{{#str}}slot_cancel, local_examreview{{/str}}</button>
+    </form>
+    {{/mine}}
+</div>
+{{/rows}}
+<a href="{{backurl}}">{{#str}}back, core{{/str}}</a>

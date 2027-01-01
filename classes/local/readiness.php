@@ -57,7 +57,7 @@ final class readiness {
         if ($formal) {
             $checks = array_merge($checks, [
                 $this->check_door(), $this->check_finished(), $this->check_marked(), $this->check_versions(),
-                $this->check_absent(), $this->check_gradebook(),
+                $this->check_absent(), $this->check_gradebook(), $this->check_slots(),
             ]);
         } else {
             $checks[] = $this->check_learning_options();
@@ -123,6 +123,35 @@ final class readiness {
      */
     private function quiz_settings(): \moodle_url {
         return new \moodle_url('/course/modedit.php', ['update' => $this->access->cm->id]);
+    }
+
+    /**
+     * With booking there have to be enough times for everybody.
+     *
+     * @return check|null
+     */
+    private function check_slots(): ?check {
+        global $DB;
+        $review = $this->access->get_review();
+        if (!$review->is_on('usebooking')) {
+            return null;
+        }
+        $url = page::url($this->access, 'room');
+        $places = 0;
+        foreach (slot_service::get_slots($review) as $slot) {
+            $places += (int) $slot->timeend > util::now() ? (int) $slot->places : 0;
+        }
+        if (!$places) {
+            return new check(check::BLOCK, 'slots', null, $url);
+        }
+        $people = $DB->count_records_select(
+            'quiz_attempts',
+            'quiz = ? AND preview = 0 AND state = ?',
+            [$this->access->quiz->id, quiz_attempt::FINISHED],
+            'COUNT(DISTINCT userid)'
+        );
+        $a = (object) ['places' => $places, 'people' => $people];
+        return new check($places < $people ? check::WARN : check::OK, 'slots', $a, $url);
     }
 
     /**

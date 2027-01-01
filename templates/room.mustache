@@ -1,0 +1,124 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_examreview/room
+
+    Page of the supervisor: code, times and people.
+
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "cmid": 1,
+        "sesskey": "abc",
+        "usecode": true,
+        "code": "K7P 3XM",
+        "codetime": "Monday, 9:55",
+        "usebooking": true,
+        "noslots": false,
+        "slots": [
+            {
+                "slot": 1,
+                "dates": "Monday, 10:00 to Monday, 11:00",
+                "room": "F 30",
+                "taken": "1 of 20 places taken",
+                "now": true,
+                "past": false,
+                "canchange": true,
+                "editurl": "#",
+                "cmid": 1,
+                "sesskey": "abc",
+                "list": {
+                    "people": [
+                        {
+                            "name": "Mia Keller",
+                            "identity": "",
+                            "seen": false,
+                            "state": "Has not looked yet"
+                        }
+                    ]
+                }
+            }
+        ],
+        "others": null,
+        "nobody": false,
+        "form": "<p>Form</p>",
+        "editing": false
+    }
+}}
+{{#usecode}}
+<section class="examreview-card examreview-row">
+    <div>
+        <h3 class="examreview-subtitle">{{#str}}roomcode, local_examreview{{/str}}</h3>
+        <div class="examreview-roomcode">{{code}}</div>
+        <div class="examreview-muted">{{#str}}roomcode_desc, local_examreview{{/str}}</div>
+        <div class="examreview-muted">{{#str}}roomcode_since, local_examreview, {{codetime}}{{/str}}</div>
+    </div>
+    <form method="post" action="room.php">
+        <input type="hidden" name="id" value="{{cmid}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="action" value="renew">
+        <button type="submit" class="btn btn-outline-secondary">{{#str}}roomcode_renew, local_examreview{{/str}}</button>
+    </form>
+</section>
+{{/usecode}}
+<div class="examreview-two">
+    <div class="examreview-main">
+        {{#noslots}}<div class="examreview-empty"><p>{{#str}}room_noslots, local_examreview{{/str}}</p></div>{{/noslots}}
+        {{#nobody}}<div class="examreview-empty"><p>{{#str}}room_nobody, local_examreview{{/str}}</p></div>{{/nobody}}
+        {{#slots}}
+        <section class="examreview-card">
+            <div class="examreview-row">
+                <div>
+                    <h3 class="examreview-subtitle">{{dates}}</h3>
+                    {{#now}}<span class="examreview-badge examreview-badge-open">{{#str}}slot_now, local_examreview{{/str}}</span>{{/now}}
+                    {{#past}}<span class="examreview-badge">{{#str}}slot_past, local_examreview{{/str}}</span>{{/past}}
+                    {{#room}}{{room}},{{/room}} {{taken}}
+                </div>
+                {{#canchange}}
+                <div class="examreview-actions">
+                    <a class="btn btn-sm btn-outline-secondary" href="{{editurl}}">{{#str}}edit, core{{/str}}<span class="visually-hidden"> {{dates}}</span></a>
+                    <form method="post" action="room.php">
+                        <input type="hidden" name="id" value="{{cmid}}">
+                        <input type="hidden" name="sesskey" value="{{sesskey}}">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="slot" value="{{slot}}">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary" data-modal="confirmation" data-modal-title-str='["delete", "core"]' data-modal-content-str='["slot_delete_ask", "local_examreview"]' data-modal-yes-button-str='["delete", "core"]'>{{#str}}delete, core{{/str}}<span class="visually-hidden"> {{dates}}</span></button>
+                    </form>
+                </div>
+                {{/canchange}}
+            </div>
+            {{#list}}{{> local_examreview/people }}{{/list}}
+        </section>
+        {{/slots}}
+        {{#others}}
+        <section class="examreview-card">
+            <h3 class="examreview-subtitle">{{#usebooking}}{{#str}}room_others, local_examreview{{/str}}{{/usebooking}}{{^usebooking}}{{#str}}room_seen, local_examreview{{/str}}{{/usebooking}}</h3>
+            {{> local_examreview/people }}
+        </section>
+        {{/others}}
+    </div>
+    {{#form}}
+    <div class="examreview-side" id="examreview-slotform">
+        <div class="examreview-card">
+            <h3 class="examreview-subtitle">{{#editing}}{{#str}}slot_edit, local_examreview{{/str}}{{/editing}}{{^editing}}{{#str}}slot_add, local_examreview{{/str}}{{/editing}}</h3>
+            {{{form}}}
+        </div>
+    </div>
+    {{/form}}
+</div>
