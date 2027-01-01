@@ -66,6 +66,27 @@ const updatePreview = (form, page) => {
     });
 };
 
+/** Parts of the form that only a formal review has. */
+const FORMAL = ['dateshdr', 'displayhdr', 'roomhdr', 'objecthdr', 'decidehdr'];
+
+/**
+ * Shows the parts that belong to the chosen kind of review.
+ *
+ * @param {HTMLFormElement} form the form
+ * @param {HTMLElement} page the page
+ */
+const updateMode = (form, page) => {
+    const learning = (getValue(form, 'mode') || page.dataset.mode) === 'learning';
+    const toggle = (part, hidden) => {
+        if (part) {
+            part.hidden = hidden;
+        }
+    };
+    FORMAL.forEach((name) => toggle(form.querySelector(`#id_${name}`), learning));
+    toggle(form.querySelector('#id_practicehdr'), !learning);
+    page.querySelectorAll('[data-region="examreview-formal"]').forEach((part) => toggle(part, learning));
+};
+
 /**
  * Fills the form with a preset. Nothing is saved yet.
  *
@@ -96,7 +117,10 @@ export const init = () => {
     if (!form) {
         return;
     }
-    form.addEventListener('change', () => updatePreview(form, page));
+    form.addEventListener('change', () => {
+        updatePreview(form, page);
+        updateMode(form, page);
+    });
     page.querySelectorAll('[data-preset]').forEach((button) => button.addEventListener('click', async(event) => {
         event.preventDefault();
         applyPreset(form, JSON.parse(button.dataset.preset));
@@ -109,4 +133,5 @@ export const init = () => {
             await getString('presetused', 'local_examreview', name);
     }));
     updatePreview(form, page);
+    updateMode(form, page);
 };

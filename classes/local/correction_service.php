@@ -72,7 +72,7 @@ final class correction_service {
     }
 
     /**
-     * All answers of the exam to one question, or to all.
+     * Answers to one question, or to all, of everybody the present person may see.
      *
      * @param access $access the quiz and its review
      * @param int|null $entryid question of the question bank
@@ -81,6 +81,7 @@ final class correction_service {
     public static function get_answers(access $access, ?int $entryid = null): array {
         global $DB;
         $where = $entryid ? ' AND v.questionbankentryid = :entryid' : '';
+        [$people, $params] = $access->get_people_sql('a.userid');
         $rows = $DB->get_records_sql(
             "SELECT qa.id, a.id AS attemptid, a.userid, qa.slot, v.questionbankentryid AS entryid, q.name AS questionname,
                     qa.responsesummary AS answer, qa.maxmark, s.fraction
@@ -92,9 +93,9 @@ final class correction_service {
                 AND s.sequencenumber = (SELECT MAX(l.sequencenumber)
                                           FROM {question_attempt_steps} l
                                          WHERE l.questionattemptid = qa.id)
-              WHERE a.quiz = :quizid AND a.preview = 0 AND a.state = :finished AND qa.maxmark > 0$where
+              WHERE a.quiz = :quizid AND a.preview = 0 AND a.state = :finished AND qa.maxmark > 0 AND $people$where
            ORDER BY qa.slot, qa.id",
-            ['quizid' => $access->quiz->id, 'finished' => quiz_attempt::FINISHED, 'entryid' => $entryid]
+            ['quizid' => $access->quiz->id, 'finished' => quiz_attempt::FINISHED, 'entryid' => $entryid] + $params
         );
         foreach ($rows as $row) {
             $row->maxmark = (float) $row->maxmark;

@@ -59,11 +59,18 @@ class setup_form extends \moodleform {
         if (!empty($this->_customdata['published'])) {
             $mform->hardFreeze('mode');
         }
-        $this->add_dates();
-        $this->add_display();
-        $this->add_supervision();
-        $this->add_objections();
-        $this->add_decisions();
+        // Before the publication the kind can still change, so the form has the parts of both and the script hides one.
+        $only = empty($this->_customdata['published']) ? '' : $this->_customdata['mode'];
+        if ($only !== review::MODE_LEARNING) {
+            $this->add_dates();
+            $this->add_display();
+            $this->add_supervision();
+            $this->add_objections();
+            $this->add_decisions();
+        }
+        if ($only !== review::MODE_FORMAL) {
+            $this->add_practice();
+        }
         $this->add_action_buttons(false, get_string('save', 'local_examreview'));
     }
 
@@ -106,9 +113,23 @@ class setup_form extends \moodleform {
         foreach (array_merge(['showmarks'], self::SWITCHES) as $name) {
             $mform->hideIf($name, 'mode', 'eq', review::MODE_LEARNING);
         }
-        if (in_array(review::MODE_LEARNING, review::MODES) && empty($this->_customdata['published'])) {
-            $mform->addElement('static', 'learningdisplay', '', get_string('learningdisplay', 'local_examreview'));
-            $mform->hideIf('learningdisplay', 'mode', 'eq', review::MODE_FORMAL);
+    }
+
+    /**
+     * Rules of a learning review.
+     */
+    private function add_practice(): void {
+        $mform = $this->_form;
+        $mform->addElement('header', 'practicehdr', get_string('set_practice', 'local_examreview'));
+        $mform->setExpanded('practicehdr', true);
+        $mform->addElement('static', 'learningdisplay', '', get_string('learningdisplay', 'local_examreview'));
+        $starts = [get_string('start_close', 'local_examreview'), get_string('start_attempt', 'local_examreview')];
+        $mform->addElement('select', 'startwhen', get_string('startwhen', 'local_examreview'), $starts);
+        $mform->addElement('select', 'tries', get_string('tries', 'local_examreview'), array_combine(range(1, 10), range(1, 10)));
+        $mform->addElement('advcheckbox', 'askquestions', '', get_string('askquestions', 'local_examreview'));
+        $mform->addHelpButton('askquestions', 'askquestions', 'local_examreview');
+        foreach (['learningdisplay', 'startwhen', 'tries', 'askquestions'] as $name) {
+            $mform->hideIf($name, 'mode', 'eq', review::MODE_FORMAL);
         }
     }
 
@@ -182,15 +203,15 @@ class setup_form extends \moodleform {
     public function validation($data, $files) {
         $errors = parent::validation($data, $files);
         $errors += self::check_dates($data);
-        if ((int) $data['maxminutes'] < 0 || (int) $data['maxminutes'] > DAYMINS) {
+        if ((int) ($data['maxminutes'] ?? 0) < 0 || (int) ($data['maxminutes'] ?? 0) > DAYMINS) {
             $errors['maxminutes'] = get_string('error_number', 'local_examreview', DAYMINS);
         }
-        foreach (room::split_networks((string) $data['networks']) as $network) {
+        foreach (room::split_networks((string) ($data['networks'] ?? '')) as $network) {
             if (!room::is_network($network)) {
                 $errors['networks'] = get_string('error_network', 'local_examreview', s($network));
             }
         }
-        if (\core_text::strlen((string) $data['instructions']) > \local_examreview\local\util::MAX_TEXT) {
+        if (\core_text::strlen((string) ($data['instructions'] ?? '')) > \local_examreview\local\util::MAX_TEXT) {
             $errors['instructions'] = get_string('error_textlong', 'local_examreview', \local_examreview\local\util::MAX_TEXT);
         }
         return $errors;

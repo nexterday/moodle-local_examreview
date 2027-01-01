@@ -57,7 +57,9 @@ final class publisher {
         }
         record::add($review, 'published', ['detail' => self::describe_dates($review)]);
         self::trigger($access, $review, \local_examreview\event\review_published::class);
-        notifier::queue($review, 'published');
+        if ($review->is_formal()) {
+            notifier::queue($review, 'published');
+        }
         return $review;
     }
 
@@ -76,7 +78,9 @@ final class publisher {
             return review_repository::set($fresh, ['state' => review::DRAFT, 'timepublished' => 0]);
         });
         record::add($review, 'withdrawn');
-        notifier::queue($review, 'withdrawn');
+        if ($review->is_formal()) {
+            notifier::queue($review, 'withdrawn');
+        }
     }
 
     /**

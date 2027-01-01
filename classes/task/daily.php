@@ -82,6 +82,12 @@ class daily extends \core\task\scheduled_task {
             }
             $this->queue_staff(new review($row), $kinds);
         }
+        foreach ($DB->get_records('local_examreview', ['state' => review::PUBLISHED, 'mode' => review::MODE_LEARNING]) as $row) {
+            $where = 'reviewid = ? AND timeanswered = 0 AND timecreated > ?';
+            if ($DB->record_exists_select('local_examreview_question', $where, [$row->id, $last])) {
+                $this->queue_staff(new review($row), ['questions' => $last]);
+            }
+        }
     }
 
     /**

@@ -59,6 +59,13 @@ final class quiz_card implements \core\output\renderable, \core\output\templatab
         if (in_array($status->code, ['notpublished', 'notallowed', 'noattempt'])) {
             return [];
         }
+        if ($status->is_ok() && !$this->access->get_review()->is_formal()) {
+            return [
+                'title' => get_string('practice', 'local_examreview'), 'text' => get_string('card_practice', 'local_examreview'),
+                'url' => page::url($this->access, 'practice')->out(false),
+                'button' => get_string('practice_start', 'local_examreview'), 'primary' => true,
+            ];
+        }
         return [
             'title' => $status->is_ok() ? get_string('card_open', 'local_examreview') : $status->get_title(),
             'text' => $status->is_ok()

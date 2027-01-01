@@ -279,6 +279,7 @@ final class correction_test extends \advanced_testcase {
         $this->assertFalse(correction_service::can($this->access()));
         $this->expectOutputRegex('/no right/');
         $this->work();
+        $this->setAdminUser();
         $this->assertSame([0.8, 0.8, 1.0, 0.0, null], $this->marks());
     }
 

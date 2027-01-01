@@ -28,6 +28,7 @@ namespace local_examreview\output;
 use local_examreview\local\access;
 use local_examreview\local\case_list;
 use local_examreview\local\case_service;
+use local_examreview\local\class_service;
 use local_examreview\local\correction_service;
 use local_examreview\local\desk_service;
 use local_examreview\local\check;
@@ -90,8 +91,12 @@ final class staff_header implements \core\output\renderable, \core\output\templa
      */
     private function get_tabs(): array {
         $review = $this->access->review;
-        $pages = ['setup' => ['manage'], 'windows' => ['manage']];
-        if ($review && ($review->is_on('usecode') || $review->is_on('usebooking') || $review->is_on('maxminutes'))) {
+        $pages = ['setup' => ['manage']];
+        if (!$review || $review->is_formal()) {
+            $pages['windows'] = ['manage'];
+        }
+        $room = $review && ($review->is_on('usecode') || $review->is_on('usebooking') || $review->is_on('maxminutes'));
+        if ($room && $review->is_formal()) {
             $pages['room'] = ['manage', 'supervise'];
         }
         if ($review && $review->is_formal() && $review->is_published()) {
@@ -99,6 +104,9 @@ final class staff_header implements \core\output\renderable, \core\output\templa
             if (correction_service::can($this->access)) {
                 $pages['correct'] = ['correctall'];
             }
+        }
+        if ($review && !$review->is_formal() && $review->is_published()) {
+            $pages['classview'] = ['viewcases'];
         }
         $tabs = [];
         foreach ($pages as $script => $rights) {
@@ -177,6 +185,10 @@ final class staff_header implements \core\output\renderable, \core\output\templa
         $work = $review->is_formal() ? $this->get_work($review, $state) : null;
         if ($work) {
             return $work;
+        }
+        if (!$review->is_formal() && $this->access->can('viewcases') && $waiting = class_service::count_waiting($this->access)) {
+            $url = $this->active === 'classview' ? '' : page::url($this->access, 'classview')->out(false);
+            return ['text' => get_string('next_questions', 'local_examreview', $waiting), 'url' => $url];
         }
         $name = $review->is_formal() ? 'next_' . $state : 'next_learning';
         return ['text' => get_string($name, 'local_examreview', util::date($review->get_int('timeopen'))), 'url' => ''];

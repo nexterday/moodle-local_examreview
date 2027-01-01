@@ -96,6 +96,9 @@ final class exam_view {
      */
     private function student_options(): question_display_options {
         $review = $this->access->get_review();
+        if (!$review->is_formal()) {
+            return practice_service::get_quiz_options($this->access, $this->attempt->get_attempt());
+        }
         $show = fn(string $name): int => $review->is_on($name)
             ? question_display_options::VISIBLE : question_display_options::HIDDEN;
         $options = new question_display_options();

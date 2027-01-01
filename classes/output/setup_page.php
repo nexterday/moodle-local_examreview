@@ -74,6 +74,9 @@ final class setup_page implements \core\output\renderable, \core\output\templata
      */
     public static function get_question(access $access, string $action): string {
         global $DB;
+        if (!$access->get_review()->is_formal() && $action !== 'delete') {
+            return s(get_string('ask_' . $action . '_learning', 'local_examreview'));
+        }
         $count = $DB->count_records_sql(
             'SELECT COUNT(DISTINCT userid) FROM {quiz_attempts} WHERE quiz = ? AND preview = 0 AND state = ?',
             [$access->quiz->id, \mod_quiz\quiz_attempt::FINISHED]
@@ -128,10 +131,11 @@ final class setup_page implements \core\output\renderable, \core\output\templata
             'canpublish' => $saved && $draft && !$blocks,
             'blocked' => $saved && $draft && $blocks,
             'published' => $review->is_published() && !$review->is_final(),
+            'dates' => $review->is_formal(), 'mode' => $review->record->mode,
             'canwithdraw' => $review->record->state === review::PUBLISHED && !publisher::is_used($review),
             'candelete' => $saved && $draft && !publisher::is_used($review),
             'final' => $review->is_final(),
-            'preview' => $this->export_preview(),
+            'preview' => $review->is_formal() || $draft ? $this->export_preview() : null,
         ];
     }
 

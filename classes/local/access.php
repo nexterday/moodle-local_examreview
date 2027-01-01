@@ -293,8 +293,32 @@ final class access {
         if (!$attempt) {
             return new status('noattempt');
         }
+        if (!$this->review->is_formal()) {
+            return $this->get_learning_status($userid, $attempt) ?? new status(status::OK);
+        }
         return $this->get_time_status($userid) ?? $this->get_attempt_status($attempt)
             ?? $this->get_room_status($userid) ?? new status(status::OK);
+    }
+
+    /**
+     * What speaks against a learning review. It follows the quiz: its end, and what it shows after the attempt.
+     *
+     * @param int $userid the student
+     * @param \stdClass $attempt row of the attempt
+     * @return status|null null when nothing does
+     */
+    private function get_learning_status(int $userid, \stdClass $attempt): ?status {
+        $quiz = clone $this->quiz;
+        quiz_update_effective_access($quiz, $userid);
+        if (!$this->review->is_on('startwhen') && $quiz->timeclose && util::now() < (int) $quiz->timeclose) {
+            return new status('practiceearly', (int) $quiz->timeclose);
+        }
+        $options = practice_service::get_quiz_options($this, $attempt);
+        $enough = $options->attempt && ($options->correctness || $options->marks >= \question_display_options::MARK_AND_MAX);
+        if (!$enough || $this->is_grade_hidden($userid)) {
+            return new status('practiceoff');
+        }
+        return $attempt->state === quiz_attempt::FINISHED ? null : new status('notready');
     }
 
     /**

@@ -77,6 +77,53 @@ function local_examreview_pluginfile($course, $cm, $context, $filearea, $args, $
 }
 
 /**
+ * Sends a file of a second try. The question engine calls this for usages of this plugin.
+ *
+ * @param stdClass $course the course
+ * @param context $context context of the file
+ * @param string $component component of the file
+ * @param string $filearea area of the file
+ * @param int $qubaid the usage
+ * @param int $slot the question in the usage
+ * @param array $args item number, folders and file name
+ * @param bool $forcedownload whether the browser has to save the file
+ * @param array $options more options
+ */
+function local_examreview_question_pluginfile(
+    $course,
+    $context,
+    $component,
+    $filearea,
+    $qubaid,
+    $slot,
+    $args,
+    $forcedownload,
+    array $options = []
+) {
+    global $DB, $USER;
+    $row = $DB->get_record('local_examreview_practice', ['qubaid' => $qubaid, 'userid' => $USER->id]);
+    $review = $row ? review_repository::from_id((int) $row->reviewid) : null;
+    if (!$review || !access::is_enabled()) {
+        send_file_not_found();
+    }
+    $access = access::from_review($review);
+    require_login($access->course, false, $access->cm);
+    $attempt = $DB->get_record('quiz_attempts', ['id' => $row->attemptid, 'userid' => $USER->id]);
+    if (!$attempt || $review->is_formal() || !$access->get_status((int) $USER->id, $attempt)->is_ok()) {
+        send_file_not_found();
+    }
+    $practice = new \local_examreview\local\practice_service($access, $access->get_attempt((int) $attempt->id));
+    if (!$practice->can_see_file($row, $component, $filearea, $args, $forcedownload)) {
+        send_file_not_found();
+    }
+    $file = get_file_storage()->get_file_by_hash(sha1("/$context->id/$component/$filearea/" . implode('/', $args)));
+    if (!$file || $file->is_directory()) {
+        send_file_not_found();
+    }
+    send_stored_file($file, 0, 0, $forcedownload, ['cacheability' => 'private'] + $options);
+}
+
+/**
  * Adds the review to the navigation of a quiz, for staff.
  *
  * @param settings_navigation $settings the navigation
