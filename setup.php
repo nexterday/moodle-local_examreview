@@ -74,7 +74,11 @@ if ($preset !== '' && !$review->is_published()) {
     $values = review_repository::preset($preset) + $values;
 }
 $room = (bool) array_filter(array_intersect_key($values, array_flip(['usecode', 'usebooking', 'maxminutes', 'networks'])));
-$custom = ['cmid' => $id, 'published' => $review->is_published(), 'room' => $room];
+$decide = (bool) array_filter(array_intersect_key(
+    $values,
+    array_flip(['twoperson', 'holdrelease', 'blind', 'showmarkers', 'allowlower'])
+));
+$custom = ['cmid' => $id, 'published' => $review->is_published(), 'room' => $room, 'decide' => $decide];
 $form = new setup_form($url, $custom, 'post', '', ['class' => 'examreview-form']);
 $form->set_data(['id' => $id] + $values);
 if (!$review->is_final() && ($data = $form->get_data())) {

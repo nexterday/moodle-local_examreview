@@ -26,6 +26,13 @@
 defined('MOODLE_INTERNAL') || die();
 
 $functions = [
+    'local_examreview_hold_case' => [
+        'classname' => \local_examreview\external\hold_case::class,
+        'description' => 'Keeps a case free from others while somebody works on it.',
+        'type' => 'write',
+        'ajax' => true,
+        'capabilities' => 'local/examreview:viewcases',
+    ],
     'local_examreview_save_draft' => [
         'classname' => \local_examreview\external\save_draft::class,
         'description' => 'Keeps an objection that is not sent yet.',

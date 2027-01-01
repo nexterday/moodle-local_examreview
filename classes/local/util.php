@@ -126,6 +126,16 @@ final class util {
     }
 
     /**
+     * A mark for the record and for scripts, always with a point.
+     *
+     * @param float|string|null $mark the mark
+     * @return string
+     */
+    public static function plain_mark(float|string|null $mark): string {
+        return $mark === null ? '-' : (string) round((float) $mark, 5);
+    }
+
+    /**
      * A date in full, with the time zone when the reader lives in another one than the site.
      *
      * @param int $time the time

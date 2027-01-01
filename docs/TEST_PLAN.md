@@ -69,3 +69,19 @@ A single test: `vendor/bin/phpunit --filter test_mark_survives_regrade local/exa
 - [ ] **TP-33 Deadline.** Let the time to look end while somebody writes, with a later deadline for objections. Expected: the exam leaves the screen, the form stays and can be sent. After the deadline the objection is refused with its date. Automatic: `case_test` for the dates.
 - [ ] **TP-34 Numbers of others.** Change attempt and question in the address of `cases.php` and in the web service. Expected: "There is no finished attempt with this number in your exam." Automatic: `case_test`.
 - [ ] **TP-35 Whole exam and limit.** Allow objections to the whole exam, set the site limit to two questions. Expected: the third objection is refused and its text stays in the form. Automatic: `case_test`.
+
+### Deciding about objections
+
+- [ ] **TP-36 Uphold.** Open "Objections", press "Work on the next one", choose "Uphold", read mark, total and grade, give a reason, press "Save and next". Expected: the next objection to the same question opens; the mark, the quiz grade and the gradebook show the new value; the student gets one message without mark or reason in it. Automatic: `desk_test`, `desk.feature`.
+- [ ] **TP-37 Reject.** Reject an objection. Expected: no field for a mark, no new step in the history of the answer, the student reads the reason. Automatic: `desk_test`, `desk.feature`.
+- [ ] **TP-38 Impossible marks.** Enter 9 of 4, a letter, "2,5", and nothing. Expected: 2,5 is accepted, the others are refused and the typed reason stays. Automatic: `desk_test` for the limits.
+- [ ] **TP-39 Comment with a picture.** Mark an essay by hand with a picture in the comment, then uphold an objection to it. Expected: comment and picture are still there. Automatic: `desk_test`.
+- [ ] **TP-40 Two people at one objection.** Open the same objection as two teachers. Expected: the second one reads who works on it and cannot save. Ten minutes after the first one has left, it is free. Automatic: `desk_test`.
+- [ ] **TP-41 Two persons decide.** Switch on "One recommends, somebody else decides". Recommend as one teacher, try to decide as the same one, decide as another. Expected: only the other one can decide. Repeat with "Not the person who marked the answer". Automatic: `desk_test`.
+- [ ] **TP-42 Lower mark.** Without the site setting, try to enter a lower mark. Expected: refused. With both settings on: a second person has to confirm, and the student gets a message before. A mark below the announced one starts again. Automatic: `desk_test`.
+- [ ] **TP-43 Release together.** Hold decisions back, decide three, change the mark of one of them in the quiz, press "Release", run cron. Expected: two are released, the third is back at the desk. Before the release the student sees "in work". Automatic: `desk_test`.
+- [ ] **TP-44 Locked and hidden grades.** Lock the quiz grade in the gradebook and uphold an objection. Expected: refused, nothing saved. Hide the grade of a decided objection. Expected: the student reads that there is a decision, but not which. Automatic: `desk_test`.
+- [ ] **TP-45 Decide again.** Reject, open again, uphold. Expected: both decisions stay in the history; in between, the student reads that somebody is looking at it again. Automatic: `desk_test`.
+- [ ] **TP-46 Separate groups.** As a tutor with one group, open "Objections", change the number of the case in the address, read the daily message. Expected: only the own group in lists, counts and messages. A tutor without a group sees none. Automatic: `desk_test`.
+- [ ] **TP-47 Without names.** Hide names from staff. Expected: receipt numbers in the list, on the page of the objection and in its history, until the decision is released. Automatic: `desk_test`.
+- [ ] **TP-48 Complete.** After the deadline, settle the last objection and press "Complete". Expected: possible only when nothing is open or held back; afterwards nothing can be changed. Automatic: `desk_test`.

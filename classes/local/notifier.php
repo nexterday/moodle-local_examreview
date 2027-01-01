@@ -39,7 +39,7 @@ final class notifier {
     private const TO_ALL = ['published', 'changed', 'withdrawn'];
 
     /** @var string[] Messages to staff, with the right the reader needs when they are sent. */
-    private const TO_STAFF = ['door' => 'manage'];
+    private const TO_STAFF = ['door' => 'manage', 'newcases' => 'viewcases', 'overdue' => 'viewcases'];
 
     /**
      * Queues a message.
@@ -178,7 +178,7 @@ final class notifier {
      * @param access $access the quiz and its review
      * @param int $userid the person
      * @param string $kind what it is about
-     * @param \stdClass $data "count" for the placeholder
+     * @param \stdClass $data "after" for the time from which objections count
      */
     public static function send_staff(access $access, int $userid, string $kind, \stdClass $data): void {
         $user = \core_user::get_user($userid);
@@ -187,8 +187,18 @@ final class notifier {
         }
         self::as_reader($user, $access, function () use ($access, $user, $kind, $data) {
             $names = self::get_names($access);
-            $names->count = (int) ($data->count ?? 0);
-            $url = new \moodle_url('/local/examreview/setup.php', ['id' => $access->cm->id]);
+            $page = 'setup';
+            if ($kind !== 'door') {
+                // Counted for the reader, so that nobody learns how many there are in other groups.
+                $after = (int) ($data->after ?? 0);
+                $states = $kind === 'newcases' ? [case_service::SUBMITTED] : case_list::OPEN;
+                $names->count = case_list::count($access, $states, $after);
+                $page = 'desk';
+                if (!$names->count) {
+                    return;
+                }
+            }
+            $url = new \moodle_url("/local/examreview/$page.php", ['id' => $access->cm->id]);
             $lines = [get_string('msg_' . $kind, 'local_examreview', $names)];
             self::deliver($user, $kind, $names, $lines, $url, $access, 'staffcases');
         });

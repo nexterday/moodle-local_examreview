@@ -27,6 +27,7 @@ namespace local_examreview\output;
 
 use local_examreview\local\access;
 use local_examreview\local\case_service;
+use local_examreview\local\desk_service;
 use local_examreview\local\util;
 
 /**
@@ -113,7 +114,39 @@ final class case_panel implements \core\output\renderable, \core\output\templata
             'reason' => get_string('reason_' . $case->reason, 'local_examreview'),
             'text' => util::text_html($case->text),
             'canwithdraw' => $case->state === case_service::SUBMITTED,
+            'decision' => $this->export_decision($case),
             'ask' => $again ? 'withdraw_ask' : 'withdraw_asklate',
+        ];
+    }
+
+    /**
+     * The decision, if the student may know it. While the grade is hidden, also the outcome would tell too much.
+     *
+     * @param \stdClass $case the case
+     * @return array|null
+     */
+    private function export_decision(\stdClass $case): ?array {
+        $row = desk_service::get_last($case, true);
+        if (!$row) {
+            return null;
+        }
+        if ($this->access->is_grade_hidden((int) $case->userid)) {
+            return ['hidden' => true];
+        }
+        $review = $this->access->get_review();
+        $quiz = $this->access->quiz;
+        $decimals = (int) $quiz->questiondecimalpoints === -1 ? (int) $quiz->decimalpoints : (int) $quiz->questiondecimalpoints;
+        $marks = $row->markafter !== null && $row->outcome !== 'reject'
+            && $review->get_int('showmarks') >= \question_display_options::MARK_AND_MAX;
+        $user = $review->is_on('showmarkers') ? \core_user::get_user((int) $row->decidedby) : null;
+        return [
+            'outcome' => get_string('outcome_student_' . $row->outcome, 'local_examreview'),
+            'good' => $row->outcome !== 'reject',
+            'marks' => $marks ? case_page::get_change($row, $decimals) : '',
+            'reason' => util::text_html($row->reason),
+            'time' => util::date((int) $row->timedecided),
+            'name' => $user ? fullname($user) : '',
+            'again' => $case->state !== case_service::RELEASED,
         ];
     }
 

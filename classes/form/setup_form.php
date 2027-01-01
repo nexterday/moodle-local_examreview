@@ -25,6 +25,7 @@
 
 namespace local_examreview\form;
 
+use local_examreview\local\desk_service;
 use local_examreview\local\review;
 use local_examreview\local\room;
 
@@ -62,6 +63,7 @@ class setup_form extends \moodleform {
         $this->add_display();
         $this->add_supervision();
         $this->add_objections();
+        $this->add_decisions();
         $this->add_action_buttons(false, get_string('save', 'local_examreview'));
     }
 
@@ -107,6 +109,31 @@ class setup_form extends \moodleform {
         if (in_array(review::MODE_LEARNING, review::MODES) && empty($this->_customdata['published'])) {
             $mform->addElement('static', 'learningdisplay', '', get_string('learningdisplay', 'local_examreview'));
             $mform->hideIf('learningdisplay', 'mode', 'eq', review::MODE_FORMAL);
+        }
+    }
+
+    /**
+     * How staff decide.
+     */
+    private function add_decisions(): void {
+        $mform = $this->_form;
+        $names = ['twoperson', 'holdrelease', 'blind', 'showmarkers'];
+        $mform->addElement('header', 'decidehdr', get_string('set_decide', 'local_examreview'));
+        $mform->setExpanded('decidehdr', !empty($this->_customdata['decide']));
+        $rules = [desk_service::ONE => 'two_one', desk_service::TWO => 'two_two', desk_service::NOT_MARKER => 'two_notmarker'];
+        $rules = array_map(fn($name) => get_string($name, 'local_examreview'), $rules);
+        $mform->addElement('select', 'twoperson', get_string('twoperson', 'local_examreview'), $rules);
+        $mform->addHelpButton('twoperson', 'twoperson', 'local_examreview');
+        if (get_config('local_examreview', 'allowlower')) {
+            $names[] = 'allowlower';
+        }
+        foreach (array_slice($names, 1) as $name) {
+            $mform->addElement('advcheckbox', $name, '', get_string($name, 'local_examreview'));
+            $mform->addHelpButton($name, $name, 'local_examreview');
+        }
+        foreach ($names as $name) {
+            $mform->hideIf($name, 'allowobject', 'notchecked');
+            $mform->hideIf($name, 'mode', 'eq', review::MODE_LEARNING);
         }
     }
 

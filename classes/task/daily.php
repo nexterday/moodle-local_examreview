@@ -26,6 +26,8 @@
 namespace local_examreview\task;
 
 use local_examreview\local\access;
+use local_examreview\local\case_list;
+use local_examreview\local\case_service;
 use local_examreview\local\notifier;
 use local_examreview\local\readiness;
 use local_examreview\local\review;
@@ -53,6 +55,51 @@ class daily extends \core\task\scheduled_task {
             return;
         }
         $this->check_doors();
+        $this->tell_staff();
+    }
+
+    /**
+     * One message a day about new objections, and one about those that have waited too long.
+     */
+    private function tell_staff(): void {
+        global $DB;
+        $now = util::now();
+        $last = (int) get_config('local_examreview', 'digestuntil') ?: $now - DAYSECS;
+        $days = (int) get_config('local_examreview', 'overduedays');
+        set_config('digestuntil', $now, 'local_examreview');
+        foreach ($DB->get_records('local_examreview', ['state' => review::PUBLISHED, 'mode' => review::MODE_FORMAL]) as $row) {
+            $find = ['reviewid' => $row->id, 'state' => case_service::SUBMITTED, 'last' => $last];
+            $where = 'reviewid = :reviewid AND state = :state AND timesubmitted > :last';
+            $kinds = $DB->record_exists_select('local_examreview_case', $where, $find) ? ['newcases' => $last] : [];
+            if ($days) {
+                [$in, $params] = $DB->get_in_or_equal(case_list::OPEN);
+                $where = "state $in AND reviewid = ? AND overduesent = 0 AND timesubmitted < ?";
+                $params = array_merge($params, [$row->id, $now - $days * DAYSECS]);
+                if ($DB->record_exists_select('local_examreview_case', $where, $params)) {
+                    $DB->set_field_select('local_examreview_case', 'overduesent', $now, $where, $params);
+                    $kinds['overdue'] = 0;
+                }
+            }
+            $this->queue_staff(new review($row), $kinds);
+        }
+    }
+
+    /**
+     * Queues messages for everybody who sees objections.
+     *
+     * @param review $review the review
+     * @param int[] $kinds kind of message => time from which objections count
+     */
+    private function queue_staff(review $review, array $kinds): void {
+        if (!$kinds) {
+            return;
+        }
+        $context = access::from_review($review)->context();
+        foreach (array_keys(get_enrolled_users($context, 'local/examreview:viewcases', 0, 'u.id', null, 0, 0, true)) as $userid) {
+            foreach ($kinds as $kind => $after) {
+                notifier::queue($review, $kind, ['userid' => (int) $userid, 'after' => $after]);
+            }
+        }
     }
 
     /**
